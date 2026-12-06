@@ -412,7 +412,7 @@ async function boot(){
 
 /* ===================== Rotas ===================== */
 const VIEWS = { inicio:vInicio, financeiro:vFin, operacional:vOp, kpi:vKpi, glosas:vGlosas, estoque:vEstoque };
-const ST = { opMes: null, opTipo: -1, finIdx: null, kSec: 'geral', kMes: -1, satMes: 'all', estAba: 'tirz', tirzPer: 0 };
+const ST = { opMes: null, opTipo: -1, finIdx: null, kSec: 'geral', kMes: -1, satMes: 'all', oriMes: 'all', estAba: 'tirz', tirzPer: 0 };
 function route(){
   if (!D) return;
   const v = (location.hash||'#inicio').slice(1).split('/')[0];
@@ -593,11 +593,11 @@ function mesSel(ops, atual, acao, rot='Mês', id='mesSel', estilo=''){
 
 function vKpi(){
   const k=K(), I=kIdx(), ML=k.MONTHS.map(m=>m.slice(0,3)), hl=ST.kMes===-1?null:ST.kMes;
-  const secs=[['geral','Visão geral'],['atend','Atendimentos'],['fat','Faturamento'],['pac','Pacientes'],['amh','AMHPDF'],['sat','Satisfação']];
+  const secs=[['geral','Visão geral'],['atend','Atendimentos'],['fat','Faturamento'],['pac','Pacientes'],['amh','AMHPDF'],['sat','Satisfação'],['ori','Origem']];
   const nav=mesSel(secs, ST.kSec, "ST.kSec=this.value;rerender()", 'Seção', 'secSel', 'margin-top:0');
-  const mesChips = ST.kSec==='sat' ? '' : mesSel([[-1,'Janeiro a '+k.MONTHS.at(-1).toLowerCase()],...k.MONTHS.map((l,i)=>[i,l])], ST.kMes, "ST.kMes=+this.value;rerender()");
+  const mesChips = (ST.kSec==='sat'||ST.kSec==='ori') ? '' : mesSel([[-1,'Janeiro a '+k.MONTHS.at(-1).toLowerCase()],...k.MONTHS.map((l,i)=>[i,l])], ST.kMes, "ST.kMes=+this.value;rerender()");
   const per = ST.kMes===-1 ? `Janeiro a ${k.MONTHS.at(-1).toLowerCase()} de 2026` : `${k.MONTHS[ST.kMes]} de 2026`;
-  const head = `<div><div class="eyebrow">Painel de indicadores</div><h1 class="title">${ST.kSec==='sat'?'Satisfação dos pacientes':per}<small>KPI PANTHEON</small></h1></div>${nav}${mesChips}<div class="sel-obs">Obs.: toque no botão para selecionar a opção desejada.</div>`;
+  const head = `<div><div class="eyebrow">Painel de indicadores</div><h1 class="title">${ST.kSec==='sat'?'Satisfação dos pacientes':ST.kSec==='ori'?'Origem dos pacientes':per}<small>KPI PANTHEON</small></h1></div>${nav}${mesChips}<div class="sel-obs">Obs.: toque no botão para selecionar a opção desejada.</div>`;
   const prev = ST.kMes>0 ? ST.kMes-1 : null;
   const cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','#8C6790','#D8BE8A'];
 
@@ -672,7 +672,7 @@ function vKpi(){
     <div class="card"><div class="card-head"><div><h2>Recebido por mês</h2></div></div>${colChart(ML,[{data:a,color:'var(--c1)'}],{hl})}</div>
     <div class="card"><div class="card-head"><div><h2>Detalhamento mensal</h2></div></div><table class="tbl"><tbody>${k.MONTHS.map((m,i)=>`<tr><td>${m}</td><td>${brl(a[i])}</td><td>${i?delta(a[i],a[i-1]):''}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td>${brl(kSum(a))}</td><td></td></tr></tfoot></table></div>`;
   }
-  return head + vSat();
+  return head + (ST.kSec==='ori' ? vOri() : vSat());
 }
 
 /* ---- Satisfação (ao vivo, planilha do formulário) ---- */
@@ -696,7 +696,8 @@ async function satCarregar(){
   if ((location.hash||'').startsWith('#kpi') && ST.kSec==='sat') rerender();
 }
 function satEntrar(){ const v=document.getElementById('satKey').value.trim(); try{localStorage.setItem('pantheon_csat_chave',v);}catch(e){} satCarregar(); rerender(); }
-AFTER.kpi = () => { if (ST.kSec==='sat' && SAT.linhas===null && !SAT.carregando && !SAT.pedeChave && !SAT.erro) satCarregar(); };
+AFTER.kpi = () => { if (ST.kSec==='sat' && SAT.linhas===null && !SAT.carregando && !SAT.pedeChave && !SAT.erro) satCarregar();
+  if (ST.kSec==='ori' && ORI.linhas===null && !ORI.carregando && !ORI.pedeChave && !ORI.erro) oriCarregar(); };
 function satResumo(l){
   const n=l.length, media=k=>{const v=l.map(x=>x[k]).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;};
   const sim=l.filter(x=>x.ind==='Com certeza').length, talvez=l.filter(x=>x.ind==='Talvez').length, nao=l.filter(x=>x.ind==='Não').length, nInd=sim+talvez+nao;
@@ -744,6 +745,67 @@ function vSat(){
   ${SAT.linhas.some(l=>'comentario' in l)?`<div class="card"><div class="card-head"><div><h2>O que os pacientes mudariam</h2><div class="sub">Comentários mais recentes</div></div></div>
     ${com.length?`<div class="alerts">${com.map(c=>{const [a,m,d]=String(c.data).split('-');return `<div class="alert" style="border-left-color:var(--gold)"><span>“${esc(c.comentario)}”<br><span class="note">${d}/${m}/${a} · ${esc(c.ind||'—')}</span></span></div>`;}).join('')}</div>`:'<p class="note">Nenhum comentário neste período.</p>'}</div>`:''}
   <p class="note">Avaliações ao vivo do formulário de satisfação${SAT.atualizado?` · atualizado em ${esc(SAT.atualizado)}`:''}. <a href="#kpi" onclick="SAT.linhas=null;satCarregar();rerender();return false" style="color:var(--accent)">Recarregar</a></p>`;
+}
+
+/* ---- Origem dos pacientes (ao vivo, mesma planilha/chave da Satisfação, ?tipo=origem) ---- */
+const ORI = { linhas:null, atualizado:'', erro:null, carregando:false, pedeChave:false };
+const CANAIS = ['Site','Instagram','TikTok','Google','Anuncio Meta'];
+const CANAL_NOME = { 'Site':'Site','Instagram':'Instagram','TikTok':'TikTok','Google':'Google','Anuncio Meta':'Anúncio Meta' };
+const CANAL_COR = { 'Site':'#5A3A62','Instagram':'#C2569A','TikTok':'#2B8C8C','Google':'#C98A22','Anuncio Meta':'#3B6FC9' };
+async function oriCarregar(){
+  if (ORI.carregando) return; ORI.carregando=true; ORI.erro=null; ORI.pedeChave=false;
+  try {
+    const r = await fetch(`${K().csatUrl}?chave=${encodeURIComponent(satChave())}&tipo=origem&t=${Date.now()}`);
+    const j = await r.json();
+    if (!j.ok && j.erro==='CHAVE_INVALIDA') { ORI.pedeChave=true; ORI.erro = satChave() ? 'Chave incorreta. Tente novamente.' : null; }
+    else if (!j.ok) throw new Error(j.erro||'Resposta inválida');
+    else if (!Array.isArray(j.linhas) || (j.linhas.length && !('origem' in j.linhas[0]))) throw new Error('A planilha ainda não envia a origem dos pacientes.');
+    else { ORI.linhas = j.linhas.filter(l=>CANAIS.includes(l.origem)); ORI.atualizado=j.atualizado_em||''; }
+  } catch(e) {
+    ORI.erro = /github\.io$/.test(location.hostname) ? 'Não foi possível carregar as origens agora. Verifique a internet e tente de novo.' : 'Esta prévia bloqueia o acesso à planilha do Google. A seção carrega normalmente no app publicado.';
+  }
+  ORI.carregando=false;
+  if ((location.hash||'').startsWith('#kpi') && ST.kSec==='ori') rerender();
+}
+function oriEntrar(){ const v=document.getElementById('oriKey').value.trim(); try{localStorage.setItem('pantheon_csat_chave',v);}catch(e){} SAT.linhas=null; SAT.pedeChave=false; SAT.erro=null; oriCarregar(); rerender(); }
+const oriConta = l => { const c={}; CANAIS.forEach(k=>c[k]=0); l.forEach(x=>c[x.origem]++); return c; };
+function vOri(){
+  if (ORI.pedeChave) return `<div class="card empty"><b style="color:var(--ink)">Acesso à origem dos pacientes</b><span>${ORI.erro?`<span style="color:var(--neg)">${esc(ORI.erro)}</span>`:'Digite a chave de acesso do painel (a mesma da Satisfação). Ela fica salva neste aparelho.'}</span>
+    <input id="oriKey" class="search" type="password" placeholder="Chave de acesso" autocomplete="off" onkeydown="if(event.key==='Enter')oriEntrar()" style="max-width:280px">
+    <button class="chip" aria-pressed="true" onclick="oriEntrar()">Entrar</button></div>`;
+  if (ORI.erro) return `<div class="card empty"><b style="color:var(--ink)">Origens indisponíveis</b><span class="note">${esc(ORI.erro)}</span><button class="chip" onclick="ORI.erro=null;oriCarregar();rerender()">Tentar de novo</button></div>`;
+  if (ORI.linhas===null) return `<div class="card empty"><div class="spin" style="border-color:var(--line);border-top-color:var(--gold)"></div><span>Carregando origens…</span></div>`;
+  if (!ORI.linhas.length) return `<div class="card empty"><b style="color:var(--ink)">Ainda não há origens registradas</b><span class="note">Os novos pacientes aparecem aqui quando chamam pelos links do site, Instagram, TikTok, Google ou por anúncio da Meta.</span></div>`;
+  const meses=[...new Set(ORI.linhas.map(l=>l.mes))].sort();
+  if (ST.oriMes!=='all' && !meses.includes(ST.oriMes)) ST.oriMes='all';
+  const rot = ym => { const [a,m]=ym.split('-'); return MES[+m-1]+'/'+a.slice(2); };
+  const L = ST.oriMes==='all' ? ORI.linhas : ORI.linhas.filter(l=>l.mes===ST.oriMes);
+  const C=oriConta(L), tot=L.length, i=meses.indexOf(ST.oriMes);
+  const A = i>0 ? oriConta(ORI.linhas.filter(l=>l.mes===meses[i-1])) : null, totA = A ? CANAIS.reduce((s,k)=>s+A[k],0) : null;
+  const dif=(a,b)=>b==null?'':`<span class="delta ${a-b>=0?'up':'down'}">${a-b>=0?'▲ +':'▼ '}${a-b}</span>`;
+  const pc = n => tot ? Math.round(n/tot*100)+'%' : '—';
+  const lider = CANAIS.slice().sort((a,b)=>C[b]-C[a])[0];
+  const porMes = meses.map(m=>oriConta(ORI.linhas.filter(l=>l.mes===m)));
+  // colunas empilhadas por mês
+  const W=340,H=180,pl=30,pr=6,pt=10,pb=22, tm=porMes.map(c=>CANAIS.reduce((s,k)=>s+c[k],0));
+  const top=Math.max(...tm,1), y=v=>pt+(top-v)/top*(H-pt-pb), gw=(W-pl-pr)/meses.length, bw=Math.min(28,gw*.7);
+  let g=''; [0,top/2,top].forEach(t=>{g+=`<line class="grid" x1="${pl}" x2="${W-pr}" y1="${y(t)}" y2="${y(t)}"/><text x="${pl-4}" y="${y(t)+3}" text-anchor="end">${Math.round(t)}</text>`;});
+  meses.forEach((m,j)=>{ const cx=pl+gw*j+gw/2; let acc=0, op=ST.oriMes==='all'||ST.oriMes===m?1:.45;
+    CANAIS.forEach(k=>{ const v=porMes[j][k]; if(!v) return; g+=`<rect x="${cx-bw/2}" y="${y(acc+v)}" width="${bw}" height="${Math.max(1,y(acc)-y(acc+v))}" fill="${CANAL_COR[k]}" opacity="${op}"><title>${rot(m)} · ${CANAL_NOME[k]}: ${v}</title></rect>`; acc+=v; });
+    g+=`<text x="${cx}" y="${H-6}" text-anchor="middle" ${ST.oriMes===m?'style="fill:var(--ink);font-weight:600"':''}>${rot(m)}</text>`; });
+  const leg=`<div class="legend">${CANAIS.map(k=>`<span><i style="background:${CANAL_COR[k]}"></i>${CANAL_NOME[k]}</span>`).join('')}</div>`;
+  const dist=CANAIS.map(k=>({n:CANAL_NOME[k],v:C[k],c:CANAL_COR[k]})).sort((a,b)=>b.v-a.v);
+  return `
+  ${mesSel([['all','Todos os meses'],...meses.slice().reverse().map(m=>[m,rot(m)])], ST.oriMes, "ST.oriMes=this.value;rerender()")}
+  <div class="kpis">
+    ${kpi('Novos pacientes', nf(tot)+dif(tot,totA), ST.oriMes==='all'?`${meses.length} meses`:'pelos canais rastreados', 'hero wide')}
+    ${kpi('Canal que mais trouxe', tot?CANAL_NOME[lider]:'—', tot?`${nf(C[lider])} · ${pc(C[lider])}`:'', 'wide')}
+    ${CANAIS.map(k=>kpi(`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${CANAL_COR[k]};margin-right:5px"></span>${CANAL_NOME[k]}`, nf(C[k])+dif(C[k],A&&A[k]), pc(C[k]))).join('')}
+  </div>
+  <div class="card"><div class="card-head"><div><h2>Distribuição por canal</h2>${ST.oriMes==='all'?'':`<div class="sub">${rot(ST.oriMes)}</div>`}</div></div><div class="bars">${dist.map(x=>`<div class="bar"><div class="row"><span>${esc(x.n)}</span><b>${nf(x.v)}<small>${pc(x.v)}</small></b></div><div class="track"><i style="width:${(x.v/Math.max(dist[0].v,1)*100).toFixed(1)}%;background:${x.c}"></i></div></div>`).join('')}</div></div>
+  <div class="card"><div class="card-head"><div><h2>Novos pacientes por mês</h2><div class="sub">Por canal de origem</div></div></div><svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>${leg}</div>
+  <div class="card"><div class="card-head"><div><h2>Mês × canal</h2></div></div><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Mês</th>${CANAIS.map(k=>`<th>${CANAL_NOME[k]}</th>`).join('')}<th>Total</th></tr></thead><tbody>${meses.slice().reverse().map(m=>{const c=porMes[meses.indexOf(m)];return `<tr><td>${rot(m)}</td>${CANAIS.map(k=>`<td>${nf(c[k])}</td>`).join('')}<td><b>${nf(CANAIS.reduce((s,k)=>s+c[k],0))}</b></td></tr>`;}).join('')}</tbody></table></div></div>
+  <p class="note">Conta só a 1ª origem de cada lead, identificada na primeira mensagem (links "vim do…" ou anúncio da Meta)${ORI.atualizado?` · atualizado em ${esc(ORI.atualizado)}`:''}. <a href="#kpi" onclick="ORI.linhas=null;oriCarregar();rerender();return false" style="color:var(--accent)">Recarregar</a></p>`;
 }
 
 /* ===================== GLOSAS ===================== */
