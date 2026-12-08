@@ -689,7 +689,6 @@ function vOp(){
   <div class="card"><div class="card-head"><div><h2>Produção por mês</h2><div class="sub">Total de cada mês — use os botões acima para filtrar</div></div></div>
     ${colChart(o.months.map((_,i)=>MES[i]), [{data:o.months.map(x=>x.v), color:'var(--c1)'}], {hl:ano?null:m0})}
   </div>
-  <div class="card"><div class="card-head"><div><h2>Por categoria</h2><div class="sub">Medicação considera só itens quitados</div></div></div>${bars(cat,cur.v)}</div>
   <div class="card"><div class="card-head"><div><h2>Ranking de solicitantes</h2><div class="sub">Por produção; “por dia” compara de forma justa quem atende em menos períodos</div></div></div>${rk(clin)}</div>
   <div class="card"><div class="card-head"><div><h2>Radiologistas</h2><div class="sub">Ranking separado, pelos exames que cada um realizou</div></div></div>${rad.length?rk(rad):'<p class="note">Sem exames no período.</p>'}</div>
   <p class="note">Fonte: relatório 41 do sistema (${o.periodo[0].split('-').reverse().join('/')} a ${o.periodo[1].split('-').reverse().join('/')}). Valores de HN; hemograma conta como laboratório; ${nf(o.medNaoQuit.n)} itens de medicação sem quitação ficam de fora.</p>`;
