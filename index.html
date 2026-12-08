@@ -518,7 +518,7 @@ const ENT_CURTA = {'Recebimento de Convênio/Associação Médica':'Convênio �
 function vFin(){
   const F=D.financeiro; if (ST.finIdx===null||ST.finIdx>=F.length) ST.finIdx=F.length-1;
   const f=F[ST.finIdx], fp=ST.finIdx>0?F[ST.finIdx-1]:null;
-  const chips = F.length>1 ? `<div class="chips">${F.map((x,i)=>`<button class="chip" aria-pressed="${ST.finIdx===i}" onclick="ST.finIdx=${i};rerender()">${finLabel(x)}</button>`).join('')}</div>` : '';
+  const chips = F.length>1 ? mesSel(F.map((x,i)=>[i,x.mes.replace('/',' de ')]), ST.finIdx, "ST.finIdx=+this.value;rerender()", 'Mês', 'finSel', 'margin-top:0')+`<div class="sel-obs">Obs.: toque no botão para selecionar a opção desejada.</div>` : '';
   const cores=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)'];
   const a=f.amhpdf;
   const ent=Object.entries(f.entradas).filter(([,v])=>v>0).map(([n,v],i)=>({n:ENT_CURTA[n]||n, v, c:cores[i%5],
@@ -558,7 +558,7 @@ function vOp(){
   const cur = ano ? o.ytd : o.months[m0];
   const prev = !ano && m0>0 ? o.months[m0-1] : null;
   const dias = ano ? o.months.reduce((s,x)=>s+x.dias,0) : cur.dias;
-  const chips = `<div class="chips">${[[-1,'Ano'],...o.months.map((_,i)=>[i,MES[i]])].map(([k,l])=>`<button class="chip" aria-pressed="${ST.opMes===k}" onclick="ST.opMes=${k};rerender()">${l}</button>`).join('')}</div>`;
+  const chips = mesSel([[-1,'Janeiro a '+MESF[L].toLowerCase()],...o.months.map((_,i)=>[i,MESF[i]])], ST.opMes, "ST.opMes=+this.value;rerender()", 'Mês', 'opSel', 'margin-top:0')+`<div class="sel-obs">Obs.: toque no botão para selecionar a opção desejada.</div>`;
   const cols=['var(--c1)','var(--c2)','var(--c3)','var(--c4)','var(--c5)','var(--c6)'];
   const cat = o.tipos.map((t,i)=>({n:t, v:cur.tipo[i], c:cols[i]})).sort((a,b)=>b.v-a.v);
   const meds = medAgg(m0,m1);
@@ -900,7 +900,7 @@ const dBR = s => { const m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(s||'')); ret
 const semParceira = s => String(s??'').replace(/(cl[ií]nica\s+)?l[oó]tus(\s+by\s+pantheon)?/gi,'Clínica parceira');
 AFTER.glosas = () => { if (!ENVIO && envioErr) carregarEnvio(); };
 function estHead(){ return `<div><div class="eyebrow">Estoque</div><h1 class="title">Estoque Pantheon<small>AO VIVO DO CONTROLE DE ESTOQUE${estHora?' · '+estHora:''}</small></h1></div>`; }
-function estSeg(){ return `<div class="seg" role="group">${[['tirz','Tirzepatida'],['geral','Todo o estoque']].map(([k,l])=>`<button aria-pressed="${ST.estAba===k}" onclick="ST.estAba='${k}';rerender()">${l}</button>`).join('')}</div>`; }
+function estSeg(){ return mesSel([['tirz','Tirzepatida'],['geral','Todo o estoque']], ST.estAba, "ST.estAba=this.value;rerender()", 'Seção', 'estSel', 'margin-top:0')+`<div class="sel-obs">Obs.: toque no botão para selecionar a opção desejada.</div>`; }
 
 function vEstoque(){
   if (!ST.estAba) ST.estAba = 'tirz';
@@ -927,7 +927,7 @@ function vEstGeral(){
     <table class="tbl"><thead><tr><th>Produto</th><th>Atual</th><th>Mín.</th><th></th></tr></thead><tbody>${repor.map(linhaRepor).join('')}</tbody></table></div>`
    :`<div class="card empty"><b style="color:var(--pos)">Todo o estoque está adequado</b></div>`}
   <div class="card"><div class="card-head"><div><h2>Todo o estoque</h2></div></div>
-    ${cats.length<2?'':`<div class="chips" style="margin-bottom:10px">${[['','Todas'],...cats.map(c=>[c,c.charAt(0)+c.slice(1).toLowerCase()])].map(([v,l])=>`<button class="chip" style="padding:5px 11px;font-size:.74rem" aria-pressed="${estCat===v}" onclick="estCat='${esc(v)}';rerender()">${esc(l)}</button>`).join('')}</div>`}
+    ${cats.length<2?'':mesSel([['','Todas as categorias'],...cats.map(c=>[c,c.charAt(0)+c.slice(1).toLowerCase()])], estCat, "estCat=this.value;rerender()", 'Categoria', 'catSel', 'margin:0 0 10px')}
     <input class="search" placeholder="Buscar produto" value="${esc(estQ)}" oninput="estQ=this.value;clearTimeout(window._t);window._t=setTimeout(()=>{rerender();const i=document.querySelector('.search');i.focus();i.setSelectionRange(i.value.length,i.value.length)},250)">
     <table class="tbl" style="margin-top:8px"><tbody>${lista.map(i=>{const s=estStatus(i);return `<tr><td>${esc(i.nome)}<br><span class="note">${esc(i.cat)} · mín. ${nf(i.min)}</span></td><td class="${s==='ok'?'':'neg'}"><b>${nf(i.atual)}</b> ${esc(i.und)}</td></tr>`;}).join('')||'<tr><td class="note">Nenhum produto encontrado.</td></tr>'}</tbody></table>
   </div>
@@ -980,7 +980,7 @@ function vTirz(){
   const cnt = {}; doses.forEach(r=>{ const n=semParceira(r.paciente||'—'); cnt[n]=(cnt[n]||0)+1; });
   const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const ult = [...T.amp].filter(r=>r.tipo==='entrada').sort((a,b)=>dBR(b.data)-dBR(a.data))[0];
-  const perChips = `<div class="chips">${[[30,'30 dias'],[60,'60 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,l])=>`<button class="chip" aria-pressed="${ST.tirzPer===v}" onclick="ST.tirzPer=${v};rerender()">${l}</button>`).join('')}</div>`;
+  const perChips = mesSel([[30,'Últimos 30 dias'],[60,'Últimos 60 dias'],[90,'Últimos 90 dias'],[0,'Todo o período']], ST.tirzPer, "ST.tirzPer=+this.value;rerender()", 'Período', 'tirzSel', 'margin-top:0');
   const tabela = (cab, linhas, vazio) => linhas.length ? `<div class="scroll"><table class="tbl lista"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div>` : `<p class="note">${vazio}</p>`;
 
   return `
