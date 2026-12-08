@@ -237,6 +237,68 @@ details[open] .chev{transform:rotate(90deg)}
 input.search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.9rem}
 @media (min-width:600px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.kpis .kpi.wide{grid-column:span 2}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= Tema premium ================= */
+:root{--bg:#F6F0E6;--surface:#FFFDF8;--line:#E9DFCC;--gold:#B08A3E;--gold-2:#D9B56E;--plum-1:#4A1748;--plum-2:#2C0F30;--plum-3:#220B25;--r:18px}
+html,body{background:radial-gradient(1200px 600px at 100% -10%,rgba(217,181,110,.16),transparent 60%),radial-gradient(900px 500px at -10% 10%,rgba(91,29,92,.07),transparent 60%),var(--bg);background-attachment:fixed}
+header.top{background:linear-gradient(120deg,var(--plum-1) 0%,var(--plum-2) 70%,var(--plum-3) 100%);box-shadow:0 1px 0 rgba(217,181,110,.55),0 10px 24px -18px rgba(34,11,37,.9)}
+header.top button{border-color:rgba(217,181,110,.6);color:#F1D9A4;letter-spacing:.04em}
+header.top .meta{color:rgba(244,236,223,.7)}
+main{padding-top:24px}
+section.view{gap:20px}
+.eyebrow{color:var(--gold);letter-spacing:.26em;font-size:.66rem}
+.title{font-size:2.5rem;letter-spacing:-.005em}
+.title small{letter-spacing:.2em;font-size:.68rem;color:var(--gold)}
+.sec-head{margin-top:8px;padding-top:14px;border-top:1px solid rgba(176,138,62,.35)}
+.sec-head h2{font-family:var(--f-display);font-size:1.7rem;font-weight:600;line-height:1.1;margin-top:4px}
+.card{border-radius:var(--r);border:1px solid var(--line);padding:20px;box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 14px 30px -24px rgba(38,16,43,.35)}
+.card h2{font-size:1.5rem}
+.card .sub{font-size:.78rem}
+.kpis{gap:12px}
+.kpi{border-radius:16px;padding:16px;box-shadow:0 12px 26px -22px rgba(38,16,43,.4);position:relative}
+.kpi .l{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.kpi .v{font-size:1.85rem;margin-top:4px}
+.kpi .s{font-size:.74rem}
+.kpi.hero{background:radial-gradient(120% 90% at 100% 0%,rgba(217,181,110,.18),transparent 55%),linear-gradient(155deg,var(--plum-1),var(--plum-2) 65%,var(--plum-3));border:0;box-shadow:0 22px 40px -26px rgba(34,11,37,.85);padding:20px}
+.kpi.hero::before{content:"";position:absolute;inset:6px;border:1px solid rgba(217,181,110,.3);border-radius:12px;pointer-events:none}
+.kpi.hero .l{color:#D9B56E}
+.kpi.hero .v{font-size:2.6rem;color:#F6E6C4}
+.kpi.hero .s{color:rgba(244,236,223,.7)}
+.mes-sel{margin-top:-4px}
+.mes-sel label{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--gold);min-width:64px!important}
+.mes-sel select{background:linear-gradient(135deg,var(--plum-1),var(--plum-2));box-shadow:inset 0 0 0 1px rgba(217,181,110,.55),0 10px 20px -16px rgba(34,11,37,.9);font-family:var(--f-display);font-size:18px;letter-spacing:.01em;padding:10px 42px 10px 20px}
+.mes-sel .box::after{border-color:#D9B56E}
+.sel-obs{font-size:.7rem;font-style:italic;color:var(--faint)}
+.track{height:6px;background:#EFE6D6}
+.tbl th{font-size:.6rem!important;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)!important}
+.badge{border-radius:999px}
+.rank .ix{font-family:var(--f-display);color:var(--gold)}
+nav.tabs{background:linear-gradient(180deg,var(--plum-2),var(--plum-3));border-top:1px solid rgba(217,181,110,.45)}
+nav.tabs a{color:rgba(244,236,223,.55);letter-spacing:.04em}
+nav.tabs a[aria-current="page"]{color:#EBCB8B;position:relative}
+nav.tabs a[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:2px;border-radius:2px;background:#D9B56E}
+@media (min-width:900px){nav.tabs{border:1px solid rgba(217,181,110,.45);box-shadow:0 18px 40px -16px rgba(34,11,37,.6)}main{max-width:980px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Início — painel executivo */
+.exec{position:relative;border-radius:22px;padding:22px;color:#F4ECDF;background:radial-gradient(120% 80% at 100% 0%,rgba(217,181,110,.2),transparent 55%),linear-gradient(155deg,var(--plum-1) 0%,var(--plum-2) 62%,var(--plum-3) 100%);box-shadow:0 26px 50px -28px rgba(34,11,37,.9)}
+.exec::before{content:"";position:absolute;inset:7px;border:1px solid rgba(217,181,110,.32);border-radius:16px;pointer-events:none}
+.ex-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 12px}
+.ex-eye{font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:#D9B56E;font-weight:600}
+.ex-when{font-family:var(--f-display);font-style:italic;color:#D9B56E;font-size:.95rem}
+.ex-hero{display:grid;grid-template-columns:1fr;gap:10px}
+.ex-main,.ex-t{display:block;text-decoration:none;color:inherit;border-radius:14px;padding:16px;background:rgba(255,255,255,.045);border:1px solid rgba(217,181,110,.22);transition:background .2s,transform .2s;position:relative}
+.ex-main:hover,.ex-t:hover{background:rgba(255,255,255,.08)}
+.ex-l{display:flex;align-items:center;gap:8px;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,236,223,.62);font-weight:600}
+.ex-l i{width:7px;height:7px;border-radius:50%;background:rgba(244,236,223,.35);flex:none}
+.ex-l i.pos{background:#8FCB9E;box-shadow:0 0 0 3px rgba(143,203,158,.16)} .ex-l i.neg{background:#E88F86;box-shadow:0 0 0 3px rgba(232,143,134,.16)} .ex-l i.warn{background:#E6C07A;box-shadow:0 0 0 3px rgba(230,192,122,.18)}
+.ex-big{font-family:var(--f-display);font-weight:600;font-size:2.7rem;line-height:1.05;color:#F6E6C4;margin-top:8px;font-variant-numeric:lining-nums}
+.ex-big.neg{color:#F2B8B0}
+.ex-s{font-size:.78rem;color:rgba(244,236,223,.68);margin-top:6px;line-height:1.4}
+.ex-s .delta{margin-left:0}
+.exec .delta.up{background:rgba(108,192,143,.2);color:#9FE0B8} .exec .delta.down{background:rgba(239,140,123,.2);color:#F7B3A6}
+.ex-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.ex-t .ex-v{font-family:var(--f-display);font-weight:600;font-size:1.9rem;color:#FBF5EA;margin-top:6px;line-height:1.05}
+.ex-t .ex-v small{font-size:.9rem;color:#D9B56E}
+@media (min-width:700px){.ex-hero{grid-template-columns:1fr 1fr}.ex-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -471,6 +533,7 @@ function route(){
   (AFTER[v]||(()=>{}))();
 }
 const AFTER = {};
+AFTER.inicio = () => { if (AFTER.estoque) AFTER.estoque(); };
 addEventListener('hashchange', route);
 function rerender(){ const y=scrollY; route(); scrollTo(0,y); }
 
@@ -503,18 +566,27 @@ function vInicio(){
   if (fAnt && f.ent_total && fAnt.ent_total && margem(f) < margem(fAnt) - 0.005) alerts.push(['',`Margem operacional caiu para <b>${pctN(margem(f))}</b> em ${f.mes.split('/')[0].toLowerCase()} (era ${pctN(margem(fAnt))} em ${finLabel(fAnt)}).`,'#financeiro']);
   const ult=gP.at(-1); if (ult && ult.glosado/ult.cobrado>0.05) alerts.push(['',`Glosa da ${ult.label.toLowerCase()} chegou a <b>${pct(ult.glosado,ult.cobrado)}</b> do cobrado (${brl0(ult.glosado)}).`,'#glosas']);
   if (GR.ok && GR.n) alerts.push(['',`<b>${nf(GR.n)} ${GR.n>1?'pendências':'pendência'}</b> a fazer nas glosas (${brl0(GR.v)}): ${[GR.docN?`${nf(GR.docN)} documento${GR.docN>1?'s':''} a enviar`:'',GR.mantN?`${nf(GR.mantN)} glosa${GR.mantN>1?'s':''} mantida${GR.mantN>1?'s':''} a tratar`:''].filter(Boolean).join(' · ')}.`,'#glosas']);
-  else if (!GR.ok && glAuth!=='carregando') alerts.push(['',`Entre com Google na aba Glosas para ver as <b>pendências atualizadas</b> do sistema de glosas.`,'#glosas']);
   if (m.v>=Math.max(...o.months.map(x=>x.v))) alerts.push(['pos',`Produção de ${MESF[L].toLowerCase()} foi a maior do ano: <b>${brl0(m.v)}</b>.`,'#operacional']);
 
+  const mesF = f.mes.split('/')[0].toLowerCase();
+  let tz = null; if (EST && EST.t) { tz = 0; EST.t.amp.forEach(r=>{ tz += (r.tipo==='entrada'?1:-1)*(+r.qty||0); }); }
+  const tile = (href, rot, val, sub, st, extra='') => `<a class="ex-t" href="${href}"><div class="ex-l"><i class="${st}"></i>${rot}</div><div class="ex-v">${val}</div><div class="ex-s">${sub}</div>${extra}</a>`;
+  const hh = new Date().getHours();
   return `
-  <div><div class="eyebrow">Visão do dono</div><h1 class="title">${MESF[L]} de 2026<small>RESUMO DO ÚLTIMO MÊS FECHADO</small></h1></div>
-  <div class="kpis">
-    ${kpi('Produção da clínica', brlK(m.v)+delta(m.v,mp.v), `${nf(m.at)} atendimentos · ${nf(m.pac)} pacientes`, 'hero wide')}
-    ${kpi('Entradas', brlK(f.ent_total), 'conta Itaú · '+f.mes.split('/')[0].toLowerCase())}
-    ${kpi('Saídas', brlK(f.tot_out), pct(f.tot_out,f.ent_total)+' das entradas')}
-    ${kpi('Resultado operacional', brlK(f.resultado), 'margem de '+pctN(margem(f)), f.resultado<0?'neg':'pos')}
-    ${kpi('Glosado em '+nomeMesG, brlK(glV), pct(glV,glC)+' do cobrado no AMHP', glV/glC>0.05?'neg':'')}
-  </div>
+  <div><div class="eyebrow">Painel do dono</div><h1 class="title">${hh<12?'Bom dia':hh<18?'Boa tarde':'Boa noite'}<small>OS NÚMEROS MAIS RECENTES DE CADA ÁREA</small></h1></div>
+  <section class="exec">
+    <div class="ex-head"><div class="ex-eye">Visão geral</div><div class="ex-when">atualizado ${D.atualizado?D.atualizado.slice(8,10)+'/'+D.atualizado.slice(5,7):''}</div></div>
+    <div class="ex-hero">
+      <a class="ex-main" href="#operacional"><div class="ex-l"><i class="${m.v>=mp.v?'pos':'neg'}"></i>Produção · ${MESF[L].toLowerCase()}</div><div class="ex-big">${brlK(m.v)}</div><div class="ex-s">${delta(m.v,mp.v)} vs ${MESF[L-1].toLowerCase()} · ${nf(m.at)} atendimentos · ${nf(m.pac)} pacientes</div></a>
+      <a class="ex-main" href="#financeiro"><div class="ex-l"><i class="${f.resultado<0?'neg':'pos'}"></i>Resultado operacional · ${mesF}</div><div class="ex-big ${f.resultado<0?'neg':''}">${brlK(f.resultado)}</div><div class="ex-s">margem de ${pctN(margem(f))} · entradas ${brlK(f.ent_total)} · saídas ${brlK(f.tot_out)}</div></a>
+    </div>
+    <div class="ex-grid">
+      ${tile('#glosas','Glosado · '+nomeMesG, brlK(glV), pct(glV,glC)+' do cobrado', glV/glC>0.05?'neg':'pos')}
+      ${tile('#glosas','Glosas a fazer', GR.ok?nf(GR.n):'—', GR.ok?(GR.n?brl0(GR.v)+' em jogo':'tudo tratado'):'aguardando o site', GR.ok?(GR.n?'warn':'pos'):'')}
+      ${tile('#estoque','Tirzepatida', tz===null?'—':nf(tz)+' <small>amp</small>', tz===null?(estErr?'estoque indisponível':'carregando…'):'fechadas em estoque', tz===null?'':tz<=5?'neg':tz<=15?'warn':'pos')}
+      ${tile('#kpi','Pacientes novos · '+D.kpi.MONTHS.at(-1).toLowerCase(), nf(D.kpi.pacientes.novos.at(-1)), 'no-show de '+pct1(D.kpi.pacientes.noshow.at(-1)), D.kpi.pacientes.noshow.at(-1)>0.18?'warn':'pos')}
+    </div>
+  </section>
   ${alerts.length?`<section class="atencao"><div class="at-head"><div><div class="at-eye">Para a direção</div><h2>Pontos de atenção</h2></div><div class="at-n">${alerts.length} ${alerts.length>1?'itens':'item'}</div></div><div class="at-rule"></div>${alerts.map((a,i)=>`<a class="at-item ${a[0]}" href="${a[2]}"><div class="at-num">${['I','II','III','IV','V','VI'][i]||i+1}</div><div><div class="at-cat"><i></i>${{'#financeiro':'Financeiro','#glosas':'Glosas','#operacional':'Operacional'}[a[2]]||''}</div><div class="at-txt">${a[1]}</div></div><span class="at-go">›</span></a>`).join('')}</section>`:''}
   <div class="card">
     <div class="card-head"><div><h2>Produção mês a mês</h2><div class="sub">Valor de HN por mês em 2026</div></div></div>
@@ -857,58 +929,29 @@ function vOri(){
 }
 
 /* ===================== GLOSAS ===================== */
-// Marcações feitas no sistema de glosas — Firebase "glosas-pantheon", que exige login Google.
-//   envio/<quinzena> = { g: { <guia>: "Pendente" | "Enviado" | "Não enviado pela Clínica" } }
-//   mant/<ano>       = { m: { <chave da glosa mantida>: "Pendente" | "Solicitado" | "Perda" | "Não enviado pela Clínica" } }
+// Marcações do sistema de glosas: o site de glosas copia, sozinho, o status de cada guia/glosa
+// (sem nomes nem observações) para pantheon/glosas-envio no Firebase do estoque. O app só lê — sem login.
+//   { <quinzena>: { g: { <guia>: status } }, _mant: { <ano>: { <chave>: status } }, _t: data da cópia }
 // "A fazer" segue a mesma regra do site: guias com situação P e glosas mantidas ainda em "Pendente".
-const GL_FB = { apiKey:"AIzaSyDHZ66EruFYQLk14N-Ftb3dGZyOz0C1TC0", authDomain:"glosas-pantheon.firebaseapp.com", projectId:"glosas-pantheon",
-  storageBucket:"glosas-pantheon.firebasestorage.app", messagingSenderId:"519059670355", appId:"1:519059670355:web:30bc23431d117394db0da6" };
-const GL_V = '10.12.5';
-let ENVIO = null, MANT = null, envioErr = false, glAuth = 'carregando', glUser = '', glMsg = '', glMods = null;
-async function glFirebase(){
-  if (glMods) return glMods;
-  const base = `https://www.gstatic.com/firebasejs/${GL_V}/`;
-  const [A, Au, F] = await Promise.all([import(base+'firebase-app.js'), import(base+'firebase-auth.js'), import(base+'firebase-firestore.js')]);
-  const app = A.getApps().find(a=>a.name==='glosas') || A.initializeApp(GL_FB, 'glosas');
-  glMods = { Au, F, auth: Au.getAuth(app), fs: F.getFirestore(app) };
-  return glMods;
-}
+let ENVIO = null, MANT = null, envioErr = false, glAuth = 'carregando', glCopia = 0;
 function glRefresh(){ const v=(location.hash||'#inicio').slice(1); if (D && (v===''||v==='inicio'||v==='glosas')) rerender(); }
 async function carregarEnvio(){
   try {
-    const { Au, F, auth, fs } = await glFirebase();
-    const user = await new Promise(r => { const un = Au.onAuthStateChanged(auth, u => { un(); r(u); }); });
-    if (!user) { glAuth = 'login'; ENVIO = null; MANT = null; glRefresh(); return; }
-    glUser = user.email || '';
-    const ak = (D.glosas_mant && D.glosas_mant.ak) || 'ano26';
-    const [env, mant] = await Promise.all([F.getDocs(F.collection(fs, 'envio')), F.getDoc(F.doc(fs, 'mant', ak))]);
-    const e = {}; env.docs.forEach(d => { e[d.id] = d.data() || {}; });
-    ENVIO = e; MANT = mant.exists() ? ((mant.data()||{}).m || {}) : {};
-    glAuth = 'ok'; envioErr = false;
-  } catch(e) {
-    if (e && e.code === 'permission-denied') { glAuth = 'deny'; }
-    else { envioErr = true; glAuth = glAuth === 'carregando' ? 'erro' : glAuth; }
-    console.warn('marcações de glosas indisponíveis:', e && (e.code || e.message) || e);
-  }
+    const V='10.12.2';
+    const {initializeApp, getApps} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const {getFirestore, doc, getDoc} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+    const app = getApps().find(a=>a.name==='pantheon-na-mao') || initializeApp(ESTOQUE.firebaseConfig, 'pantheon-na-mao');
+    const snap = await getDoc(doc(getFirestore(app), 'pantheon', 'glosas-envio'));
+    const d = snap.exists() ? (snap.data()||{}) : {};
+    if (!d._t || !d._mant) { glAuth = 'aguardando'; ENVIO = null; MANT = null; }
+    else {
+      const ak = (D.glosas_mant && D.glosas_mant.ak) || 'ano26';
+      ENVIO = d; MANT = d._mant[ak] || {}; glCopia = d._t; glAuth = 'ok';
+    }
+    envioErr = false;
+  } catch(e) { envioErr = true; glAuth = 'erro'; console.warn('marcações de glosas indisponíveis:', e && (e.code || e.message) || e); }
   glRefresh();
 }
-async function glEntrar(){
-  glMsg = '';
-  try {
-    const { Au, auth } = await glFirebase();
-    const pr = new Au.GoogleAuthProvider(); pr.setCustomParameters({ prompt:'select_account' });
-    await Au.signInWithPopup(auth, pr);
-    glAuth = 'carregando'; glRefresh(); carregarEnvio();
-  } catch(e) {
-    const c = e && e.code || '';
-    glMsg = c === 'auth/unauthorized-domain' ? 'Este endereço do app ainda não está autorizado no Firebase do sistema de glosas (Authentication › Settings › Authorized domains: recepcao-convenio.github.io).'
-      : c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request' ? ''
-      : c === 'auth/popup-blocked' ? 'O navegador bloqueou a janela de login. Permita pop-ups para este app e tente de novo.'
-      : 'Não foi possível entrar agora. Tente de novo.';
-    glRefresh();
-  }
-}
-async function glSair(){ try { const { Au, auth } = await glFirebase(); await Au.signOut(auth); } catch(e) {} ENVIO = null; MANT = null; glAuth = 'login'; glUser = ''; glRefresh(); }
 
 const GL_NE = 'Não enviado pela Clínica';
 // documentos pedidos pela AMHPDF (situação P) de uma quinzena, descontando os já tratados no site
@@ -930,12 +973,10 @@ function glResumo(){
   return { ok: glAuth==='ok', PQ, docN, docV, docT, mantN, mantV, mantT, n: docN+mantN, v: docV+mantV, tratadas: docT+mantT };
 }
 function glLoginCard(){
-  const txt = glAuth==='deny' ? `O e-mail <b>${esc(glUser)}</b> não tem acesso ao sistema de glosas. Peça para liberar este e-mail ou entre com outra conta.`
-    : glAuth==='erro' ? 'Não foi possível falar com o sistema de glosas agora. Verifique a internet e tente de novo.'
-    : 'Para ver as pendências atualizadas (o que já foi enviado e tratado no site de glosas), entre uma vez com a sua conta Google liberada no sistema de glosas. O login fica salvo neste aparelho.';
-  return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><h2>Entrar no sistema de glosas</h2>
-    <p class="gl-p">${txt}</p>${glMsg?`<p class="gl-p" style="color:#F2B8B0">${esc(glMsg)}</p>`:''}
-    <div class="gl-acts">${glAuth==='deny'?`<button class="gl-btn" onclick="glSair().then(glEntrar)">Entrar com outra conta</button>`:glAuth==='erro'?`<button class="gl-btn" onclick="glAuth='carregando';rerender();carregarEnvio()">Tentar de novo</button>`:`<button class="gl-btn" onclick="glEntrar()"><span class="g">G</span> Entrar com Google</button>`}</div></section>`;
+  const txt = glAuth==='erro' ? 'Não foi possível ler as pendências agora. Verifique a internet e tente de novo.'
+    : 'As pendências aparecem aqui assim que o site de glosas for aberto uma vez com a nova versão (ele envia as marcações para o app sozinho).';
+  return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><h2>${glAuth==='erro'?'Pendências indisponíveis':'Aguardando o site de glosas'}</h2>
+    <p class="gl-p">${txt}</p><div class="gl-acts"><button class="gl-btn" onclick="glAuth='carregando';rerender();carregarEnvio()">Atualizar</button></div></section>`;
 }
 function glHero(R){
   if (glAuth==='carregando') return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="spin"></div><span class="gl-p" style="margin:0">Lendo o sistema de glosas…</span></div></section>`;
@@ -952,7 +993,7 @@ function glHero(R){
       <div class="gl-box"><span>Glosas mantidas a tratar</span><b>${nf(R.mantN)}</b><small>${R.mantN?brl0(R.mantV):'nenhuma'}</small></div>
       <div class="gl-box"><span>Já tratadas</span><b>${nf(R.tratadas)}</b><small>enviadas ou decididas</small></div>
     </div>
-    <div class="gl-foot">Conectado como ${esc(glUser)} · <a href="#glosas" onclick="glSair();return false">sair</a> · <a href="#glosas" onclick="glAuth='carregando';rerender();carregarEnvio();return false">atualizar</a></div>
+    <div class="gl-foot">Sincronizado com o site de glosas${glCopia?' em '+new Date(glCopia).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às'):''} · <a href="#glosas" onclick="glAuth='carregando';rerender();carregarEnvio();return false">atualizar</a></div>
   </section>`;
 }
 function vGlosas(){
@@ -1036,16 +1077,18 @@ function vTirz(){
   const fechadas = saldo('STIN')+saldo('REVALIFE')+saldo('OUTRO');
   const ai = T.ampInt.find(a=>a.ativa) || T.ampInt[T.ampInt.length-1];
   const aiRest = ai ? Math.max(0, AMP_UI - usado(ai.id, T.apInt)) : 0;
-  const pacAtivas = T.ampPac.filter(a=>a.ativa).map(a=>({...a, rest: Math.max(0, AMP_UI - usado(a.id, T.apPac))})).sort((a,b)=>a.rest-b.rest);
   const empAbertos = T.ev.filter(r=>r.tipo==='emprestimo' && r.status!=='devolvido');
   const corUI = r => r<=30?'var(--neg)':r<=80?'var(--warn)':'var(--pos)';
   const barra = (rest) => `<div class="track" style="height:10px"><i style="width:${Math.round(rest/AMP_UI*100)}%;background:${corUI(rest)}"></i></div>`;
 
   // ---------- relatório (período) ----------
-  const dias = ST.tirzPer;  // 0 = tudo
+  const per = ST.tirzPer;  // 0 = tudo · número = últimos N dias · 'm:AAAA-MM' = mês
   const hoje = new Date(); hoje.setHours(23,59,59,999);
-  const de = dias ? new Date(hoje.getTime() - (dias-1)*864e5) : null; if (de) de.setHours(0,0,0,0);
-  const noPer = d => { const x=dBR(d); return !de || (x && x>=de && x<=hoje); };
+  let de = null, ate = hoje, perLbl = 'Todo o período';
+  if (typeof per==='string' && per.startsWith('m:')) { const [y,m]=per.slice(2).split('-').map(Number); de=new Date(y,m-1,1); ate=new Date(Math.min(new Date(y,m,0,23,59,59,999), hoje)); perLbl=MESF[m-1]+' de '+y; }
+  else if (per) { de = new Date(hoje.getTime() - (per-1)*864e5); de.setHours(0,0,0,0); perLbl = 'Últimos '+per+' dias'; }
+  const dias = per;
+  const noPer = d => { const x=dBR(d); return !de || (x && x>=de && x<=ate); };
   const ampP = T.amp.filter(r=>noPer(r.data));
   const ent = ampP.filter(r=>r.tipo==='entrada'), sai = ampP.filter(r=>r.tipo!=='entrada');
   const totE = ent.reduce((s,r)=>s+(+r.qty||0),0), totS = sai.reduce((s,r)=>s+(+r.qty||0),0);
@@ -1056,7 +1099,7 @@ function vTirz(){
   // médias de consumo — mesma conta do Controle de Estoque
   const todasDatas = T.doses.map(r=>dBR(r.data)).filter(Boolean);
   const ini = de || (todasDatas.length ? new Date(Math.min(...todasDatas)) : new Date());
-  const nDias = Math.max(1, Math.round((hoje - ini)/864e5)+1);
+  const nDias = Math.max(1, Math.round((ate - ini)/864e5)+1);
   const nDoses = T.apInt.filter(r=>noPer(r.data)).length + T.apPac.filter(r=>noPer(r.data)).length;
   const nAmps = T.ampInt.filter(r=>!r.ativa && noPer(r.abertura)).length + T.ampPac.filter(r=>!r.ativa && noPer(r.abertura)).length;
   const f1 = (v,d=1) => v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1069,7 +1112,11 @@ function vTirz(){
   const cnt = {}; doses.forEach(r=>{ const n=semParceira(r.paciente||'—'); cnt[n]=(cnt[n]||0)+1; });
   const top = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const ult = [...T.amp].filter(r=>r.tipo==='entrada').sort((a,b)=>dBR(b.data)-dBR(a.data))[0];
-  const perChips = mesSel([[30,'Últimos 30 dias'],[60,'Últimos 60 dias'],[90,'Últimos 90 dias'],[0,'Todo o período']], ST.tirzPer, "ST.tirzPer=+this.value;rerender()", 'Período', 'tirzSel', 'margin-top:0');
+  const mesesT = [...new Set([...T.doses.map(r=>r.data), ...T.ampPac.map(r=>r.abertura), ...T.amp.map(r=>r.data)].map(dBR).filter(Boolean).map(x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')))].sort().reverse().slice(0,12);
+  const perChips = mesSel([[0,'Todo o período'],[30,'Últimos 30 dias'],[60,'Últimos 60 dias'],[90,'Últimos 90 dias'],...mesesT.map(k=>['m:'+k, MESF[+k.slice(5)-1]+' de '+k.slice(0,4)])], ST.tirzPer, "ST.tirzPer=/^m:/.test(this.value)?this.value:+this.value;rerender()", 'Período', 'tirzSel', 'margin-top:0');
+  // ampolas compradas por paciente (ampolas próprias registradas no período)
+  const compras = {}; T.ampPac.filter(r=>noPer(r.abertura)).forEach(r=>{ const n=semParceira(r.paciente||'—'); const c=compras[n]||(compras[n]={n:0,m:{}}); c.n++; const mc=r.marca||'—'; c.m[mc]=(c.m[mc]||0)+1; });
+  const compRank = Object.entries(compras).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]));
   const tabela = (cab, linhas, vazio) => linhas.length ? `<div class="scroll"><table class="tbl lista"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div>` : `<p class="note">${vazio}</p>`;
 
   return `
@@ -1078,35 +1125,37 @@ function vTirz(){
     ${kpi('STIN', `${nf(saldo('STIN'))} amp`, `${nf(e.STIN)} entradas · ${nf(sd.STIN)} saídas`, saldo('STIN')<=0?'neg':'')}
     ${kpi('Revalife', `${nf(saldo('REVALIFE'))} amp`, `${nf(e.REVALIFE)} entradas · ${nf(sd.REVALIFE)} saídas`, saldo('REVALIFE')<=0?'neg':'')}
   </div>
-  ${ai?`<div class="card"><div class="card-head"><div><h2>Ampola de uso interno</h2><div class="sub">${esc(ai.id)} · ${esc(ai.marca)} · aberta em ${esc(ai.abertura)}</div></div><span class="badge ${aiRest<=30?'neg':aiRest<=80?'':'pos'}">${Math.round(aiRest/AMP_UI*100)}%</span></div>
-    <div class="bar"><div class="row"><span>Disponível</span><b>${nf(aiRest)} UI<small>${f1(aiRest/100,2)} ml de 2,40 ml</small></b></div>${barra(aiRest)}</div>
-    ${aiRest<=30?`<p class="note" style="color:var(--neg);margin-top:8px">${aiRest<=0?'Ampola esgotada — é preciso abrir uma nova.':'Quase no fim — separe a próxima ampola.'}</p>`:''}</div>`:''}
-  <div class="card"><div class="card-head"><div><h2>Ampolas de pacientes em uso</h2><div class="sub">Ampolas próprias dos pacientes, guardadas na clínica</div></div><span class="badge">${pacAtivas.length}</span></div>
-    ${pacAtivas.length?`<div class="bars">${pacAtivas.map(a=>`<div class="bar"><div class="row"><span>${esc(semParceira(a.paciente))}<small>${esc(a.marca)}</small></span><b>${nf(a.rest)} UI</b></div>${barra(a.rest)}</div>`).join('')}</div>`:'<p class="note">Nenhuma ampola de paciente em uso.</p>'}</div>
-  ${empAbertos.length?`<div class="card"><div class="card-head"><div><h2>Empréstimos em aberto</h2><div class="sub">Ampolas que saíram e ainda não voltaram</div></div><span class="badge neg">${empAbertos.reduce((s,r)=>s+(+r.qty||0),0)} amp</span></div>
-    ${tabela(['Saída','Para','Marca','Qtd'], empAbertos.map(r=>`<tr><td>${esc(r.dataSaida)}</td><td>${esc(semParceira(r.nome))}</td><td>${esc(r.marca||'')}</td><td>${nf(+r.qty||0)}</td></tr>`), '')}</div>`:''}
 
-  <div style="margin-top:6px"><div class="eyebrow">Relatório de tirzepatida</div></div>
+  <div class="sec-head"><div class="eyebrow">Relatório de tirzepatida</div><h2>${perLbl}</h2></div>
   ${perChips}
   <div class="kpis">
-    ${kpi('Doses aplicadas', nf(doses.length), dias?`últimos ${dias} dias`:'todo o período', 'hero wide')}
+    ${kpi('Doses aplicadas', nf(doses.length), perLbl.toLowerCase(), 'hero wide')}
+    ${kpi('Compradas por pacientes', `${nf(compPac)} amp`, `${nf(compRank.length)} paciente${compRank.length===1?'':'s'}`)}
+    ${kpi('Uso interno', `${nf(usoInt)} amp`, 'ampolas da clínica abertas')}
     ${kpi('Entradas', `${nf(totE)} amp`, `${nf(ent.length)} pedidos`)}
     ${kpi('Saídas', `${nf(totS)} amp`, 'do estoque')}
-    ${kpi('Uso interno', `${nf(usoInt)} amp`, 'ampolas da clínica abertas')}
-    ${kpi('Compras de pacientes', `${nf(compPac)} amp`, 'ampolas próprias')}
     ${kpi('Vendas externas', `${nf(totV)} amp`, `${nf(vendas.length)} vendas`)}
     ${kpi('Empréstimos', `${nf(totEmp)} amp`, `${nf(emps.length)} registros`)}
   </div>
-  <div class="card"><div class="card-head"><div><h2>Média de consumo</h2><div class="sub">Período de ${nf(nDias)} dias · ${nf(nDoses)} aplicações e ${nf(nAmps)} ampolas finalizadas (uso interno + pacientes)</div></div></div>
+  <div class="card"><div class="card-head"><div><h2>Ampolas compradas por paciente</h2><div class="sub">${perLbl} · ${nf(compPac)} ampola${compPac===1?'':'s'} no total</div></div><span class="badge">${nf(compRank.length)}</span></div>
+    ${compRank.length?`<div class="rank">${compRank.map(([n,c],i)=>`<div class="it"><div class="ix">${i+1}</div><div class="nm">${esc(n)}<small>${Object.entries(c.m).map(([m,q])=>`${q} ${esc(m)}`).join(' · ')}</small></div><div class="vl">${nf(c.n)}<small>ampola${c.n===1?'':'s'}</small></div></div>`).join('')}</div>`:'<p class="note">Nenhuma compra de paciente no período.</p>'}</div>
+  <div class="card"><div class="card-head"><div><h2>Média de consumo</h2><div class="sub">${nf(nDias)} dias · ${nf(nDoses)} aplicações e ${nf(nAmps)} ampolas finalizadas (uso interno + pacientes)</div></div></div>
     <div class="kpis" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       ${kpi('Doses por semana', f1(dSem))}${kpi('Doses por mês', f1(dMes))}
       ${kpi('Ampolas por semana', f1(aSem,2))}${kpi('Ampolas por mês', f1(aMes))}
     </div></div>
   ${mk.length?`<div class="card"><div class="card-head"><div><h2>Doses por mês</h2></div></div>${colChart(mk.map(k=>MES[+k.slice(5)-1]),[{data:mk.map(k=>porMes[k]),color:'var(--c1)'}],{fmt:v=>nf(v),tip:v=>nf(v)+' doses',pl:30})}</div>`:''}
-  ${ult?`<div class="card"><div class="card-head"><div><h2>Última entrada</h2><div class="sub">${esc(ult.data)} · ${nf(+ult.qty||0)} ampola(s) ${esc(ult.marca)}</div></div></div></div>`:''}
-  <div class="card"><div class="card-head"><div><h2>Pacientes com mais doses</h2><div class="sub">${dias?`Últimos ${dias} dias`:'Todo o período'}</div></div></div>
+  <div class="card"><div class="card-head"><div><h2>Pacientes com mais doses</h2><div class="sub">${perLbl}</div></div></div>
     ${top.length?`<div class="rank">${top.map(([n,c],i)=>`<div class="it"><div class="ix">${i+1}</div><div class="nm">${esc(n)}</div><div class="vl">${nf(c)}<small>dose${c===1?'':'s'}</small></div></div>`).join('')}</div>`:'<p class="note">Nenhuma dose no período.</p>'}</div>
-  <div class="card"><div class="card-head"><div><h2>Entradas de ampolas</h2></div></div>
+
+  <div class="sec-head"><div class="eyebrow">Estoque da clínica</div><h2>Ampolas e movimentação</h2></div>
+  ${ai?`<div class="card"><div class="card-head"><div><h2>Ampola de uso interno</h2><div class="sub">${esc(ai.id)} · ${esc(ai.marca)} · aberta em ${esc(ai.abertura)}</div></div><span class="badge ${aiRest<=30?'neg':aiRest<=80?'':'pos'}">${Math.round(aiRest/AMP_UI*100)}%</span></div>
+    <div class="bar"><div class="row"><span>Disponível</span><b>${nf(aiRest)} UI<small>${f1(aiRest/100,2)} ml de 2,40 ml</small></b></div>${barra(aiRest)}</div>
+    ${aiRest<=30?`<p class="note" style="color:var(--neg);margin-top:8px">${aiRest<=0?'Ampola esgotada — é preciso abrir uma nova.':'Quase no fim — separe a próxima ampola.'}</p>`:''}</div>`:''}
+  ${empAbertos.length?`<div class="card"><div class="card-head"><div><h2>Empréstimos em aberto</h2><div class="sub">Ampolas que saíram e ainda não voltaram</div></div><span class="badge neg">${empAbertos.reduce((s,r)=>s+(+r.qty||0),0)} amp</span></div>
+    ${tabela(['Saída','Para','Marca','Qtd'], empAbertos.map(r=>`<tr><td>${esc(r.dataSaida)}</td><td>${esc(semParceira(r.nome))}</td><td>${esc(r.marca||'')}</td><td>${nf(+r.qty||0)}</td></tr>`), '')}</div>`:''}
+  ${ult?`<div class="card"><div class="card-head"><div><h2>Última entrada</h2><div class="sub">${esc(ult.data)} · ${nf(+ult.qty||0)} ampola(s) ${esc(ult.marca)}</div></div></div></div>`:''}
+  <div class="card"><div class="card-head"><div><h2>Entradas de ampolas</h2><div class="sub">${perLbl}</div></div></div>
     ${tabela(['Data','Marca','Qtd'], ent.sort((a,b)=>dBR(b.data)-dBR(a.data)).map(r=>`<tr><td>${esc(r.data)}</td><td>${esc(r.marca)}</td><td>${nf(+r.qty||0)}</td></tr>`), 'Nenhuma entrada no período.')}</div>
   <div class="card"><div class="card-head"><div><h2>Doses aplicadas</h2><div class="sub">Mais recentes primeiro${doses.length>30?' · últimas 30':''}</div></div></div>
     ${tabela(['Data','Paciente','Dose'], doses.slice(0,30).map(r=>`<tr><td>${esc(r.data)}</td><td>${esc(semParceira(r.paciente))}</td><td>${esc(r.dose||'')}</td></tr>`), 'Nenhuma dose no período.')}</div>
@@ -1114,7 +1163,7 @@ function vTirz(){
 }
 
 AFTER.estoque = async () => {
-  if (EST || estErr) return;
+  if (EST || estErr || AFTER._estLoad) return; AFTER._estLoad = true;
   try {
     const V='10.12.2';
     const {initializeApp, getApps} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
@@ -1132,7 +1181,8 @@ AFTER.estoque = async () => {
     EST = {inventario:inv, t};
     estHora = 'lido às ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   } catch(e) { estErr = e.message || String(e); }
-  if ((location.hash||'').startsWith('#estoque')) rerender();
+  AFTER._estLoad = false;
+  const h=(location.hash||'#inicio'); if (h.startsWith('#estoque')||h==='#inicio'||h==='#') rerender();
 };
 
 /* ===================== Início ===================== */
