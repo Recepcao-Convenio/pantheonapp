@@ -953,6 +953,9 @@ async function carregarEnvio(){
   glRefresh();
 }
 
+// relê sozinho: a cada 1 minuto com o app aberto e sempre que o app volta para a tela
+setInterval(()=>{ if (D && document.visibilityState==='visible') carregarEnvio(); }, 60000);
+document.addEventListener('visibilitychange', ()=>{ if (D && document.visibilityState==='visible') carregarEnvio(); });
 const GL_NE = 'Não enviado pela Clínica';
 // documentos pedidos pela AMHPDF (situação P) de uma quinzena, descontando os já tratados no site
 function pendQ(q){
@@ -974,7 +977,7 @@ function glResumo(){
 }
 function glLoginCard(){
   const txt = glAuth==='erro' ? 'Não foi possível ler as pendências agora. Verifique a internet e tente de novo.'
-    : 'As pendências aparecem aqui assim que o site de glosas for aberto uma vez com a nova versão (ele envia as marcações para o app sozinho).';
+    : 'O app busca sozinho a cada minuto. Ele recebe as pendências quando o site de glosas é aberto (logado) com a versão nova — a partir daí, cada marcação feita no site chega aqui automaticamente.';
   return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><h2>${glAuth==='erro'?'Pendências indisponíveis':'Aguardando o site de glosas'}</h2>
     <p class="gl-p">${txt}</p><div class="gl-acts"><button class="gl-btn" onclick="glAuth='carregando';rerender();carregarEnvio()">Atualizar</button></div></section>`;
 }
