@@ -248,19 +248,29 @@ def ler_v2(txt):
     # Associação: TED bruto e repasses (nenhum nome de parceira vai para o app)
     CONV = ENTRADAS[0]
     conv = [r for r in E if r["cat"] == CONV]
-    rep = lambda pal: round(-sum(r["valor"] for r in conv if r["valor"] < 0 and re.search(pal, r["desc"], re.I)), 2)
-    bruto = round(sum(r["valor"] for r in conv if r["valor"] > 0), 2)
-    gero, seg = rep(r"GEROMASTER"), rep(r"BEE ?LAB")
-    parc, integ = rep(r"L[OÓ]TUS"), rep(r"MEDICINA INTEGRATIVA")
-    liq = round(sum(r["valor"] for r in conv), 2)
-    if abs(bruto - gero - seg - parc - integ - liq) > 0.01:
+    PARTES = {"gero": r"GEROMASTER", "seg": r"BEE ?LAB", "parc": r"L[OÓ]TUS", "integ": r"MEDICINA INTEGRATIVA", "ammos": r"AMMOS"}
+    def parte(r):
+        return next((k for k, pal in PARTES.items() if re.search(pal, r["desc"], re.I)), None)
+    rep = lambda k: round(-sum(r["valor"] for r in conv if parte(r) == k), 2)   # líquido do repasse (envios − devoluções)
+    bruto = round(sum(r["valor"] for r in conv if parte(r) is None), 2)
+    if any(r["valor"] < 0 and parte(r) is None for r in conv):
         raise ValueError("repasses da Associação com lançamento não identificado")
+    gero, seg, parc, integ, ammos = (rep(k) for k in PARTES)
+    liq = round(sum(r["valor"] for r in conv), 2)
+    if abs(bruto - gero - seg - parc - integ - ammos - liq) > 0.01:
+        raise ValueError("repasses da Associação não fecham")
     ab = [k for k, v in MES_ABR.items() if v == mes][0]
     i = txt.index("RECEITA REAL DA ASSOCIAÇÃO")
-    lin = re.search(rf"^\s*{ab}/{str(ano)[2:]}\S*\s+(.*)$", txt[i:txt.index("EM RESUMO", i)], re.M).group(1)
-    vals = [abs(num(v)) for v in re.findall(RE_VAL, lin)]
-    if abs(vals[0] - bruto) > 0.01 or abs(vals[-1] - liq) > 0.01:
-        raise ValueError(f"Associação não confere com a tabela ({bruto}/{liq} x {vals})")
+    bloco = txt[i:i + 6000]
+    lin = re.search(rf"^\s*{ab}/{str(ano)[2:]}\S*\s+(.*)$", bloco, re.M)
+    if lin:   # tabela por mês (relatório acumulado)
+        vals = [abs(num(v)) for v in re.findall(RE_VAL, lin.group(1))]
+        vb, vl = vals[0], vals[-1]
+    else:     # tabela de um mês só: "Recebido ... (bruto)" e "= Receita real ..."
+        vb = abs(num(re.findall(RE_VAL, re.search(r"^\s*Recebido da Associa.*$", bloco, re.M).group(0))[0]))
+        vl = abs(num(re.findall(RE_VAL, re.search(r"^\s*= Receita real.*$", bloco, re.M).group(0))[0]))
+    if abs(vb - bruto) > 0.01 or abs(vl - liq) > 0.01:
+        raise ValueError(f"Associação não confere com a tabela ({bruto}/{liq} x {vb}/{vl})")
 
     # PIX da clínica parceira dentro de Fornecedores: abate a linha da STIN paga no mesmo dia, senão linha genérica
     FORN = SAIDAS[2]
@@ -309,7 +319,7 @@ def ler_v2(txt):
         periodo=f"01/{mes:02d}/{ano} a {ultimo:02d}/{mes:02d}/{ano}",
         entradas=ent, ent_total=ent_total, cats=cats, tot_out=tot_out,
         resultado=round(ent_total - tot_out, 2),
-        amhpdf=dict(bruto=bruto, gero=gero, segunda=seg, integrativa=integ, outros=parc, liquido=liq),
+        amhpdf=dict(bruto=bruto, gero=gero, segunda=seg, integrativa=integ, outros=round(parc + ammos, 2), liquido=liq),
         quinzenas=quinzenas,
         ticket=dict(pix=dict(n=sum(1 for v in pix if v > 0), v=round(sum(pix), 2)),
                     cartao=dict(n=sum(1 for v in car if v > 0), v=round(sum(car), 2))),
