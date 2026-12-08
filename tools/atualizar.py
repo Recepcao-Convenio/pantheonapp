@@ -253,7 +253,12 @@ def main():
         fins = {m["ym"]: m for m in fin_atual if m.get("fonte") == "Relatório Financeiro Premium"}
         for m in financeiro_pdf.ler_varios(a.financeiro_pdf):
             fins[m["ym"]] = m
-        novo["financeiro"] = [fins[k] for k in sorted(fins)]
+        ks = sorted(fins)
+        if ks:  # só os últimos 4 meses do calendário (regra do app)
+            a_, m_ = map(int, ks[-1].split("-")); m_ -= 3
+            if m_ < 1: a_, m_ = a_ - 1, m_ + 12
+            ks = [k for k in ks if k >= f"{a_}-{m_:02d}"]
+        novo["financeiro"] = [fins[k] for k in ks]
     elif a.financeiro and not premium:
         fins = {}
         for f in a.financeiro:

@@ -190,9 +190,139 @@ def anexo_entradas(txt):
     return rows
 
 
+# ---------------- formato 2 (relatório acumulado Jan–N com detalhe só do último mês) ----------------
+# A partir do relatório Jan–Nov/2026: os anexos são agrupados por categoria e já trazem as regras
+# aplicadas — PIX da clínica parceira lançados (positivos) dentro de Fornecedores, e os repasses
+# da Associação lançados (negativos) dentro de "Recebimento de Convênio/Associação Médica".
+def formato2(txt):
+    return "(repasse descontado)" in txt or "ANEXO — LANÇAMENTOS EXCLUÍDOS" in txt
+
+
+def anexo_agrupado(trecho, cats):
+    rows, cat = [], None
+    linhas = trecho.splitlines()
+    for idx, l in enumerate(linhas):
+        if "lançamento(s)" in l:
+            cand = re.split(r"\s{2,}\d+ lançamento", l)[0].strip()
+            cat = nome_cat(cand, cats) or ("?" + cand)
+            continue
+        m = RE_LINHA.match(l)
+        if not m:
+            continue
+        if cat is None or cat.startswith("?"):
+            raise ValueError(f"lançamento fora de categoria conhecida no anexo: {l.strip()} ({cat})")
+        desc = m.group(6).strip()
+        if not desc:
+            viz = [linhas[k].strip() for k in (idx - 1, idx + 1)
+                   if 0 <= k < len(linhas) and not ruido(linhas[k]) and not RE_LINHA.match(linhas[k])]
+            desc = " ".join(viz)
+        rows.append(dict(dia=int(m.group(1)), mes=int(m.group(2)), ano=int(m.group(3)),
+                         desc=" ".join(desc.split()), v=num(m.group(7)), cat=cat))
+    return rows
+
+
+def ler_v2(txt):
+    t = re.search(r"ANÁLISE DETALHADA DE SAÍDAS — ([A-ZÇ]+)/(\d{4})", txt)
+    mes = [x.upper() for x in MESES].index(t.group(1)) + 1
+    ano = int(t.group(2))
+    col = [(ano, mes)]
+    sai_tab = tabela_meses(txt, "ANÁLISE DETALHADA DE SAÍDAS —", SAIDAS, col)
+    ent_tab = tabela_meses(txt, "ANÁLISE DETALHADA DE ENTRADAS —", ENTRADAS, col)
+    a, b = txt.index("ANEXO — EXTRATO DE SAÍDAS"), txt.index("ANEXO — EXTRATO DE ENTRADAS")
+    c = txt.find("ANEXO — LANÇAMENTOS EXCLUÍDOS")
+    S = anexo_agrupado(txt[a:b], SAIDAS)
+    E = anexo_agrupado(txt[b:c if c > 0 else len(txt)], ENTRADAS)
+    S = [dict(r, valor=-r["v"]) for r in S]      # saída positiva; PIX recebido (abatimento) fica negativo
+    E = [dict(r, valor=r["v"]) for r in E]
+    if any((r["ano"], r["mes"]) != (ano, mes) for r in S + E):
+        raise ValueError("anexo com lançamentos de outro mês")
+    for cat in SAIDAS:
+        x = round(sum(r["valor"] for r in S if r["cat"] == cat), 2)
+        if abs(x - sai_tab.get(cat, [0])[0]) > 0.01:
+            raise ValueError(f"anexo de saídas não fecha em '{cat}' ({x} x {sai_tab.get(cat, [0])[0]})")
+    for cat in ENTRADAS:
+        x = round(sum(r["valor"] for r in E if r["cat"] == cat), 2)
+        if abs(x - ent_tab.get(cat, [0])[0]) > 0.01:
+            raise ValueError(f"anexo de entradas não fecha em '{cat}' ({x} x {ent_tab.get(cat, [0])[0]})")
+
+    # Associação: TED bruto e repasses (nenhum nome de parceira vai para o app)
+    CONV = ENTRADAS[0]
+    conv = [r for r in E if r["cat"] == CONV]
+    rep = lambda pal: round(-sum(r["valor"] for r in conv if r["valor"] < 0 and re.search(pal, r["desc"], re.I)), 2)
+    bruto = round(sum(r["valor"] for r in conv if r["valor"] > 0), 2)
+    gero, seg = rep(r"GEROMASTER"), rep(r"BEE ?LAB")
+    parc, integ = rep(r"L[OÓ]TUS"), rep(r"MEDICINA INTEGRATIVA")
+    liq = round(sum(r["valor"] for r in conv), 2)
+    if abs(bruto - gero - seg - parc - integ - liq) > 0.01:
+        raise ValueError("repasses da Associação com lançamento não identificado")
+    ab = [k for k, v in MES_ABR.items() if v == mes][0]
+    i = txt.index("RECEITA REAL DA ASSOCIAÇÃO")
+    lin = re.search(rf"^\s*{ab}/{str(ano)[2:]}\S*\s+(.*)$", txt[i:txt.index("EM RESUMO", i)], re.M).group(1)
+    vals = [abs(num(v)) for v in re.findall(RE_VAL, lin)]
+    if abs(vals[0] - bruto) > 0.01 or abs(vals[-1] - liq) > 0.01:
+        raise ValueError(f"Associação não confere com a tabela ({bruto}/{liq} x {vals})")
+
+    # PIX da clínica parceira dentro de Fornecedores: abate a linha da STIN paga no mesmo dia, senão linha genérica
+    FORN = SAIDAS[2]
+    reemb = [r for r in S if r["cat"] == FORN and r["valor"] < 0]
+    if any(not re.search(r"L[OÓ]TUS", r["desc"], re.I) for r in reemb):
+        raise ValueError("valor negativo em Fornecedores que não é da clínica parceira")
+    total_reemb = round(-sum(r["valor"] for r in reemb), 2)
+    for r in reemb:
+        stin = [x for x in S if x["cat"] == FORN and x["valor"] > 0 and x["dia"] == r["dia"] and "STIN" in x["desc"].upper()]
+        r["desc"] = max(stin, key=lambda x: x["valor"])["desc"] if stin else "(−) Reembolso de custo dividido"
+
+    ent = {cc: round(ent_tab.get(cc, [0])[0], 2) for cc in ENTRADAS}
+    ent_total = round(sum(ent.values()), 2)
+    cats = []
+    for cat in SAIDAS:
+        v = round(sai_tab.get(cat, [0])[0], 2)
+        if v <= 0:
+            continue
+        R = [r for r in S if r["cat"] == cat]
+        por = defaultdict(float)
+        for r in R:
+            por[r["desc"] or "—"] += r["valor"]
+        det = sorted(([k, round(x, 2)] for k, x in por.items() if abs(x) > 0.004), key=lambda z: -z[1])
+        det = [d for d in det if d[1] > 0][:8] + [d for d in det if d[1] < 0]
+        cats.append(dict(nome=cat, valor=v, n=sum(1 for r in R if r["valor"] > 0), pag=len(por), det=det))
+    cats.sort(key=lambda z: -z["valor"])
+    tot_out = round(sum(x["valor"] for x in cats), 2)
+    if abs(tot_out - sai_tab["__total__"][0]) > 0.01 or abs(ent_total - ent_tab["__total__"][0]) > 0.01:
+        raise ValueError("totais não batem com o relatório")
+
+    ultimo = max(r["dia"] for r in S + E)
+
+    def quinz(f):
+        e = round(sum(r["valor"] for r in E if f(r["dia"])), 2)
+        s_ = round(sum(r["valor"] for r in S if f(r["dia"])), 2)
+        return e, s_
+    q1, q2 = quinz(lambda d: d <= 15), quinz(lambda d: d > 15)
+    quinzenas = [dict(quinzena="1ª quinzena (01 a 15)", entradas=q1[0], saidas=q1[1], resultado=round(q1[0] - q1[1], 2)),
+                 dict(quinzena=f"2ª quinzena (16 a {ultimo})", entradas=q2[0], saidas=q2[1], resultado=round(q2[0] - q2[1], 2))]
+    if abs(q1[0] + q2[0] - ent_total) > 0.05 or abs(q1[1] + q2[1] - tot_out) > 0.05:
+        raise ValueError("quinzenas não fecham")
+    pix = [r["valor"] for r in E if r["cat"] == ENTRADAS[2]]
+    car = [r["valor"] for r in E if r["cat"] == ENTRADAS[1]]
+    return [dict(
+        ym=f"{ano}-{mes:02d}", mes=f"{MESES[mes-1]}/{ano}",
+        periodo=f"01/{mes:02d}/{ano} a {ultimo:02d}/{mes:02d}/{ano}",
+        entradas=ent, ent_total=ent_total, cats=cats, tot_out=tot_out,
+        resultado=round(ent_total - tot_out, 2),
+        amhpdf=dict(bruto=bruto, gero=gero, segunda=seg, integrativa=integ, outros=parc, liquido=liq),
+        quinzenas=quinzenas,
+        ticket=dict(pix=dict(n=sum(1 for v in pix if v > 0), v=round(sum(pix), 2)),
+                    cartao=dict(n=sum(1 for v in car if v > 0), v=round(sum(car), 2))),
+        reembolso_parceira=total_reemb,
+        fonte="Relatório Financeiro Premium",
+    )]
+
+
 # ---------------- montagem ----------------
 def ler(pdf):
     txt = texto(pdf)
+    if formato2(txt):
+        return ler_v2(txt)
     meses = meses_do_relatorio(txt)
     n = len(meses)
     sai_tab = tabela_meses(txt, "ANÁLISE DETALHADA DE SAÍDAS", SAIDAS, meses)
