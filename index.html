@@ -629,6 +629,18 @@ function vFin(){
     <div class="scroll"><table class="tbl compacta" style="margin-top:10px"><thead><tr><th>Mês</th><th>Entr.</th><th>Saídas</th><th>Result.</th><th>Marg.</th></tr></thead><tbody>${F.map(x=>`<tr><td>${finLabel(x)}</td><td>${mil(x.ent_total)}</td><td>${mil(x.tot_out)}</td><td class="${x.resultado<0?'neg':'pos'}">${mil(x.resultado)}</td><td>${pctN(margem(x))}</td></tr>`).join('')}</tbody>
     <tfoot><tr><td>Total</td><td>${mil(tot.e)}</td><td>${mil(tot.s)}</td><td class="${tot.r<0?'neg':'pos'}">${mil(tot.r)}</td><td>${pctN(tot.e?tot.r/tot.e:0)}</td></tr></tfoot></table></div></div>` : '';
   const dm = fp ? (margem(f)-margem(fp))*100 : null;
+  if (f.resumo) return `
+  <div><div class="eyebrow">Financeiro</div><h1 class="title">${f.mes}<small>CONTA ITAÚ · RESULTADO OPERACIONAL</small></h1></div>
+  ${chips}
+  <div class="kpis">
+    ${kpi('Resultado operacional', brlK(f.resultado)+(fp?delta(f.resultado,fp.resultado):''), `margem de ${pctN(margem(f))}${dm!==null?` · ${dm>=0?'+':''}${dm.toLocaleString('pt-BR',{maximumFractionDigits:1})} p.p. vs ${finLabel(fp)}`:''}`, 'hero wide')}
+    ${kpi('Entradas', brlK(f.ent_total)+(fp?delta(f.ent_total,fp.ent_total):''), 'AMHPDF líquido + pacientes')}
+    ${kpi('Saídas', brlK(f.tot_out)+(fp?delta(f.tot_out,fp.tot_out,true):''), pct(f.tot_out,f.ent_total)+' das entradas')}
+  </div>
+  <div class="card"><div class="card-head"><div><h2>Convênio — AMHPDF</h2><div class="sub">Parte da Pantheon depois dos repasses</div></div></div>
+    <div class="bars">${[['Recebido da Associação (bruto)',a.bruto],['(−) Repasse GEROMASTER',-a.gero],...(a.segunda?[['(−) Repasse 2ª conta Pantheon',-a.segunda]]:[]),...(a.integrativa?[['(−) Repasse Medicina Integrativa',-a.integrativa]]:[]),...(a.outros?[['(−) Outros repasses',-a.outros]]:[]),['= Parte da Pantheon',a.liquido]].map(([n,v])=>`<div class="bar"><div class="row"><span>${n}</span><b>${brl0(v)}</b></div></div>`).join('')}</div></div>
+  <div class="card empty"><b style="color:var(--ink)">Detalhe por categoria indisponível</b><span class="note">O relatório Premium de janeiro a novembro traz só os totais de ${f.mes.split('/')[0].toLowerCase()}. As categorias de saída, os maiores pagamentos, as quinzenas e os tickets entram quando o relatório do mês for enviado.</span></div>
+  ${evo}`;
   return `
   <div><div class="eyebrow">Financeiro</div><h1 class="title">${f.mes}<small>CONTA ITAÚ · RESULTADO OPERACIONAL</small></h1></div>
   ${chips}
