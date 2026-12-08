@@ -129,6 +129,25 @@ def glosas(h):
     return out
 
 
+def glosas_mant(h):
+    """Glosas mantidas pelo convênio que ainda pedem tratativa no sistema de glosas (aba "A fazer").
+    Mesma regra do site: linhas do ano com situação "mant", exceto cobrança acima da tabela/duplicidade."""
+    D = obj_js(h, "const DATA=")
+    ak = next((k for k, v in D.items() if v.get("annual") and not v.get("clinic")), None)
+    if not ak:
+        return None
+    rows = (D[ak].get("rec") or {}).get("rows") or []
+    def not_loss(r):
+        return r[17] == "val" or r[17] == "pago" or (r[17] == "post" and r[7] == "1702")
+    out = []
+    for r in rows:
+        if r[13] != "mant" or not_loss(r):
+            continue
+        out.append(dict(key=re.sub(r"[^A-Za-z0-9_]", "_", f"{r[0]}_{r[2]}_{r[3]}_{r[5]}"),
+                        per=r[0], pac=r[1], conv=r[6], v=round(r[8], 2)))
+    return dict(ak=ak, mant=out)
+
+
 # ---------------- Financeiro (relatório da conta Itaú, um arquivo por mês) ----------------
 def financeiro_mes(h):
     d = obj_js(h, "const DATA = ")
@@ -270,7 +289,9 @@ def main():
             print("aviso: Financeiro já usa o Relatório Premium — relatórios HTML antigos ignorados")
         novo["financeiro"] = fin_atual
     novo["operacional"] = operacional(ler(a.analytics))
-    novo["glosas"] = glosas(ler(a.glosas))
+    hg = ler(a.glosas)
+    novo["glosas"] = glosas(hg)
+    novo["glosas_mant"] = glosas_mant(hg)
     novo["kpi"] = kpi(ler(a.kpi), (atual or {}).get("kpi")) if a.kpi else (atual or {}).get("kpi")
 
     # Trava de segurança: nunca publicar nada da Lótus nem do Bee Lab
@@ -279,7 +300,7 @@ def main():
         sys.exit("ERRO: dados da Lótus/Bee Lab encontrados — nada foi gravado.")
 
     mudou = []
-    for sec in ["financeiro", "operacional", "glosas", "kpi"]:
+    for sec in ["financeiro", "operacional", "glosas", "glosas_mant", "kpi"]:
         if not atual or atual.get(sec) != novo.get(sec):
             mudou.append(sec)
     if not mudou:
