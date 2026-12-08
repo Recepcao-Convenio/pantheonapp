@@ -573,7 +573,7 @@ function vInicio(){
   const tile = (href, rot, val, sub, st, extra='') => `<a class="ex-t" href="${href}"><div class="ex-l"><i class="${st}"></i>${rot}</div><div class="ex-v">${val}</div><div class="ex-s">${sub}</div>${extra}</a>`;
   const hh = new Date().getHours();
   return `
-  <div><div class="eyebrow">Painel do dono</div><h1 class="title">${hh<12?'Bom dia':hh<18?'Boa tarde':'Boa noite'}<small>OS NÚMEROS MAIS RECENTES DE CADA ÁREA</small></h1></div>
+  <div><div class="eyebrow">Painel de gestão</div><h1 class="title">${hh<12?'Bom dia':hh<18?'Boa tarde':'Boa noite'}<small>OS NÚMEROS MAIS RECENTES DE CADA ÁREA</small></h1></div>
   <section class="exec">
     <div class="ex-head"><div class="ex-eye">Visão geral</div><div class="ex-when">atualizado ${D.atualizado?D.atualizado.slice(8,10)+'/'+D.atualizado.slice(5,7):''}</div></div>
     <div class="ex-hero">
