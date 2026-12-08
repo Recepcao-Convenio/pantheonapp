@@ -936,6 +936,7 @@ function vOri(){
 let ENVIO = null, MANT = null, envioErr = false, glAuth = 'carregando', glCopia = 0;
 function glRefresh(){ const v=(location.hash||'#inicio').slice(1); if (D && (v===''||v==='inicio'||v==='glosas')) rerender(); }
 async function carregarEnvio(){
+  const antes = glAuth + ':' + glCopia;
   try {
     const V='10.12.2';
     const {initializeApp, getApps} = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
@@ -950,7 +951,7 @@ async function carregarEnvio(){
     }
     envioErr = false;
   } catch(e) { envioErr = true; glAuth = 'erro'; console.warn('marcações de glosas indisponíveis:', e && (e.code || e.message) || e); }
-  glRefresh();
+  if (glAuth + ':' + glCopia !== antes) glRefresh();
 }
 
 // relê sozinho: a cada 1 minuto com o app aberto e sempre que o app volta para a tela
@@ -979,7 +980,7 @@ function glLoginCard(){
   const txt = glAuth==='erro' ? 'Não foi possível ler as pendências agora. Verifique a internet e tente de novo.'
     : 'O app busca sozinho a cada minuto. Ele recebe as pendências quando o site de glosas é aberto (logado) com a versão nova — a partir daí, cada marcação feita no site chega aqui automaticamente.';
   return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><h2>${glAuth==='erro'?'Pendências indisponíveis':'Aguardando o site de glosas'}</h2>
-    <p class="gl-p">${txt}</p><div class="gl-acts"><button class="gl-btn" onclick="glAuth='carregando';rerender();carregarEnvio()">Atualizar</button></div></section>`;
+    <p class="gl-p">${txt}</p><div class="gl-acts"><button class="gl-btn" onclick="glAuth='carregando';glCopia=-1;rerender();carregarEnvio()">Atualizar</button></div></section>`;
 }
 function glHero(R){
   if (glAuth==='carregando') return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="spin"></div><span class="gl-p" style="margin:0">Lendo o sistema de glosas…</span></div></section>`;
@@ -996,7 +997,7 @@ function glHero(R){
       <div class="gl-box"><span>Glosas mantidas a tratar</span><b>${nf(R.mantN)}</b><small>${R.mantN?brl0(R.mantV):'nenhuma'}</small></div>
       <div class="gl-box"><span>Já tratadas</span><b>${nf(R.tratadas)}</b><small>enviadas ou decididas</small></div>
     </div>
-    <div class="gl-foot">Sincronizado com o site de glosas${glCopia?' em '+new Date(glCopia).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às'):''} · <a href="#glosas" onclick="glAuth='carregando';rerender();carregarEnvio();return false">atualizar</a></div>
+    <div class="gl-foot">Sincronizado com o site de glosas${glCopia?' em '+new Date(glCopia).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às'):''} · <a href="#glosas" onclick="glAuth='carregando';glCopia=-1;rerender();carregarEnvio();return false">atualizar</a></div>
   </section>`;
 }
 function vGlosas(){
