@@ -116,6 +116,28 @@ section.view{display:flex;flex-direction:column;gap:18px;animation:fade .2s ease
 .alert.neg{border-left-color:var(--neg)} .alert.pos{border-left-color:var(--pos)}
 .alert b{font-weight:600}
 .alert .go{margin-left:auto;color:var(--faint);flex:none}
+/* Pontos de atenção — painel concierge */
+.atencao{position:relative;overflow:hidden;border-radius:20px;padding:24px 22px 10px;color:#F4ECDF;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(201,162,90,.16) 0%,rgba(201,162,90,0) 55%),linear-gradient(155deg,#4A1748 0%,#2C0F30 62%,#220B25 100%);
+  box-shadow:0 22px 44px -26px rgba(38,16,43,.75),inset 0 1px 0 rgba(255,255,255,.06)}
+.atencao::before{content:"";position:absolute;inset:7px;border:1px solid rgba(201,162,90,.30);border-radius:14px;pointer-events:none}
+.atencao .at-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 6px 14px}
+.atencao .at-eye{font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:#C9A25A;font-weight:600}
+.atencao h2{font-family:var(--f-display);font-weight:600;font-size:1.7rem;line-height:1.05;margin:6px 0 0;color:#FBF5EA;letter-spacing:.005em}
+.atencao .at-n{font-family:var(--f-display);font-size:.95rem;color:#C9A25A;font-style:italic;white-space:nowrap}
+.atencao .at-rule{height:1px;margin:0 6px;background:linear-gradient(90deg,rgba(201,162,90,0),rgba(201,162,90,.75) 18%,rgba(201,162,90,.75) 82%,rgba(201,162,90,0))}
+.at-item{display:grid;grid-template-columns:44px 1fr 30px;align-items:center;gap:12px;padding:16px 6px;text-decoration:none;color:inherit;border-top:1px solid rgba(201,162,90,.16);transition:background .2s}
+.at-rule + .at-item{border-top:0}
+.at-item:hover{background:rgba(255,255,255,.035)}
+.at-num{font-family:var(--f-display);font-size:1.55rem;font-weight:600;color:#D9B56E;text-align:center;line-height:1}
+.at-cat{display:flex;align-items:center;gap:7px;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(244,236,223,.55);font-weight:600;margin-bottom:5px}
+.at-cat i{width:6px;height:6px;border-radius:50%;background:#D9B56E;box-shadow:0 0 0 3px rgba(217,181,110,.15)}
+.at-item.neg .at-cat i{background:#E88F86;box-shadow:0 0 0 3px rgba(232,143,134,.16)}
+.at-item.pos .at-cat i{background:#8FCB9E;box-shadow:0 0 0 3px rgba(143,203,158,.16)}
+.at-txt{font-size:.92rem;line-height:1.45;color:rgba(251,245,234,.9)}
+.at-txt b{font-family:var(--f-display);font-size:1.12rem;font-weight:700;color:#EBCB8B;letter-spacing:.01em}
+.at-go{width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,162,90,.45);display:grid;place-items:center;color:#D9B56E;font-size:1rem;transition:transform .2s,background .2s}
+.at-item:hover .at-go{transform:translateX(2px);background:rgba(201,162,90,.12)}
 
 /* bar list */
 .bars{display:flex;flex-direction:column;gap:12px}
@@ -467,7 +489,7 @@ function vInicio(){
     ${kpi('Resultado operacional', brlK(f.resultado), 'margem de '+pctN(margem(f)), f.resultado<0?'neg':'pos')}
     ${kpi('Glosado em '+nomeMesG, brlK(glV), pct(glV,glC)+' do cobrado no AMHP', glV/glC>0.05?'neg':'')}
   </div>
-  ${alerts.length?`<div class="card"><div class="card-head"><div><h2>Pontos de atenção</h2></div></div><div class="alerts">${alerts.map(a=>`<a class="alert ${a[0]}" href="${a[2]}"><span>${a[1]}</span><span class="go">›</span></a>`).join('')}</div></div>`:''}
+  ${alerts.length?`<section class="atencao"><div class="at-head"><div><div class="at-eye">Para a direção</div><h2>Pontos de atenção</h2></div><div class="at-n">${alerts.length} ${alerts.length>1?'itens':'item'}</div></div><div class="at-rule"></div>${alerts.map((a,i)=>`<a class="at-item ${a[0]}" href="${a[2]}"><div class="at-num">${['I','II','III','IV','V','VI'][i]||i+1}</div><div><div class="at-cat"><i></i>${{'#financeiro':'Financeiro','#glosas':'Glosas','#operacional':'Operacional'}[a[2]]||''}</div><div class="at-txt">${a[1]}</div></div><span class="at-go">›</span></a>`).join('')}</section>`:''}
   <div class="card">
     <div class="card-head"><div><h2>Produção mês a mês</h2><div class="sub">Valor de HN por mês em 2026</div></div></div>
     ${colChart(o.months.map((_,i)=>MES[i]), [{data:o.months.map(x=>x.v), color:'var(--c1)'}], {hl:L})}
