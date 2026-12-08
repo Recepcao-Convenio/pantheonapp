@@ -954,8 +954,8 @@ async function carregarEnvio(){
   if (glAuth + ':' + glCopia !== antes) glRefresh();
 }
 
-// relê sozinho: a cada 1 minuto com o app aberto e sempre que o app volta para a tela
-setInterval(()=>{ if (D && document.visibilityState==='visible') carregarEnvio(); }, 60000);
+// relê sozinho: a cada 1 hora com o app aberto e sempre que o app volta para a tela
+setInterval(()=>{ if (D && document.visibilityState==='visible') carregarEnvio(); }, 3600000);
 document.addEventListener('visibilitychange', ()=>{ if (D && document.visibilityState==='visible') carregarEnvio(); });
 const GL_NE = 'Não enviado pela Clínica';
 // documentos pedidos pela AMHPDF (situação P) de uma quinzena, descontando os já tratados no site
@@ -977,10 +977,8 @@ function glResumo(){
   return { ok: glAuth==='ok', PQ, docN, docV, docT, mantN, mantV, mantT, n: docN+mantN, v: docV+mantV, tratadas: docT+mantT };
 }
 function glLoginCard(){
-  const txt = glAuth==='erro' ? 'Não foi possível ler as pendências agora. Verifique a internet e tente de novo.'
-    : 'O app busca sozinho a cada minuto. Ele recebe as pendências quando o site de glosas é aberto (logado) com a versão nova — a partir daí, cada marcação feita no site chega aqui automaticamente.';
-  return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><h2>${glAuth==='erro'?'Pendências indisponíveis':'Aguardando o site de glosas'}</h2>
-    <p class="gl-p">${txt}</p><div class="gl-acts"><button class="gl-btn" onclick="glAuth='carregando';glCopia=-1;rerender();carregarEnvio()">Atualizar</button></div></section>`;
+  return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><h2>${glAuth==='erro'?'Sem conexão no momento':'Pendências de glosa'}</h2>
+    <div class="gl-acts"><button class="gl-btn" onclick="glAuth='carregando';glCopia=-1;rerender();carregarEnvio()">Atualizar</button></div></section>`;
 }
 function glHero(R){
   if (glAuth==='carregando') return `<section class="gl-hero"><div class="gl-eye">Pendências de glosa</div><div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div class="spin"></div><span class="gl-p" style="margin:0">Lendo o sistema de glosas…</span></div></section>`;
