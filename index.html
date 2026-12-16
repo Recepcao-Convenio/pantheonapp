@@ -736,12 +736,15 @@ function vKpi(){
     const fat=kSum(I.map(kFatTot)), at=kSum(I.map(kAtTot)), nov=kSum(I.map(i=>k.pacientes.novos[i]));
     const noshow=kMedia(I.map(i=>k.pacientes.noshow[i])), amh=kSum(I.map(i=>k.amhpdf[i]));
     const d=(a,b,inv)=>prev!==null?delta(a,b,inv):'';
+    // pacientes únicos vêm do Operacional (mesmo mês); no período todo, únicos do ano
+    const om=(OP()&&OP().months)||[];
+    const pacU = ST.kMes===-1 ? (I.every(i=>om[i]) ? OP().nPacAno : 0) : ((om[ST.kMes]||{}).pac||0);
     const mix=[['Plano de saúde','plano'],['Reembolso','reembolso'],['Particular','particular']].map(([n,c],j)=>({n,v:kSum(I.map(i=>k.faturamento[c][i])),c:cols[j]}));
     return head+`
     <div class="kpis">
       ${kpi('Faturamento total', brlK(fat)+d(fat,prev!==null&&kFatTot(prev)), 'plano + reembolso + particular', 'hero wide')}
       ${kpi('Atendimentos', nf(at)+d(at,prev!==null&&kAtTot(prev)))}
-      ${kpi('Ticket médio', brl0(at?fat/at:0), 'por atendimento')}
+      ${kpi('Ticket médio', pacU?brl0(fat/pacU):'—', pacU?`por paciente único · ${nf(pacU)} pacientes`:'por paciente único (sem dado do mês)')}
       ${kpi('Pacientes novos', nf(nov)+d(nov,prev!==null&&k.pacientes.novos[prev]))}
       ${kpi('No-show médio', pct1(noshow), '', noshow>0.18?'neg':'')}
       ${kpi('Recebido AMHPDF', brlK(amh), '', 'wide')}
