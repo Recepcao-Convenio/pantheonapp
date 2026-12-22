@@ -686,8 +686,14 @@ function vOp(){
   <div class="kpis">
     ${kpi('Produção', brlK(cur.v)+(prev?delta(cur.v,prev.v):''), '', 'hero wide')}
     ${kpi('Atendimentos', nf(cur.at)+(prev?delta(cur.at,prev.at):''), 'paciente × dia')}
-    ${kpi('Pacientes', nf(ano?o.nPacAno:cur.pac), 'únicos no período')}
-    ${kpi('Ticket por paciente', brl0(cur.v/(ano?o.nPacAno:cur.pac)), '')}
+    ${(()=>{ // pacientes únicos e ticket: base oficial = KPI; sem dado no KPI, usa o relatório 41
+      const Ik = ano ? o.months.map((_,i)=>i) : [m0];
+      const t = kTicketU(Ik), mesK = t && (ano || t.meses.length===Ik.length);
+      if (!mesK) return kpi('Pacientes', nf(ano?o.nPacAno:cur.pac), 'únicos no período')+kpi('Ticket por paciente', brl0(cur.v/(ano?o.nPacAno:cur.pac)), 'relatório 41');
+      const mm = t.meses.map(i=>MES[i]).join(', ');
+      return kpi('Pacientes', ano?nf(o.nPacAno):nf(t.pac), ano?'únicos no ano (relatório 41)':'únicos no mês (KPI)')
+        + kpi('Ticket por paciente', brl0(t.tk), ano?`do KPI · ${mm}`:'do KPI · faturamento ÷ pacientes únicos');
+    })()}
     ${kpi('Produção por dia', brl0(cur.v/dias), `${nf(dias)} dias com atendimento`)}
   </div>
   <div class="card"><div class="card-head"><div><h2>Produção por mês</h2><div class="sub">Total de cada mês — use os botões acima para filtrar</div></div></div>
@@ -705,6 +711,8 @@ const kSum = a => a.reduce((s,v)=>s+(v||0),0);
 const kMedia = a => { const f=a.filter(v=>v!=null); return f.length ? kSum(f)/f.length : null; };
 const mil = v => (v/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const kFatTot = i => { const f=K().faturamento; return f.plano[i]+f.reembolso[i]+f.particular[i]; };
+// ticket por paciente único do KPI (oficial): faturamento ÷ pacientes únicos, só meses com os dois dados
+const kTicketU = I => { const k=K(); if (!k || !k.pacientesUnicos) return null; const tkI=I.filter(i=>kFatTot(i)>0 && k.pacientesUnicos[i]); const pac=kSum(tkI.map(i=>k.pacientesUnicos[i])); return pac ? {tk:kSum(tkI.map(kFatTot))/pac, pac, meses:tkI} : null; };
 const kAtTot = i => Object.values(K().atendimentos).reduce((s,a)=>s+a[i],0);
 const pct1 = v => v==null ? '—' : (v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 function serieLinha(labels, series, opts={}) {
@@ -743,7 +751,7 @@ function vKpi(){
     // ticket por paciente único: usa os pacientes únicos do KPI (meses com faturamento e pacientes informados);
     // sem esse dado no KPI, usa os pacientes únicos do Operacional
     let pacU=0, fatU=0;
-    if (k.pacientesUnicos) { const tkI=I.filter(i=>kFatTot(i)>0 && k.pacientesUnicos[i]); pacU=kSum(tkI.map(i=>k.pacientesUnicos[i])); fatU=kSum(tkI.map(kFatTot)); }
+    if (k.pacientesUnicos) { const t=kTicketU(I); if (t) { pacU=t.pac; fatU=t.tk*t.pac; } }
     else { const om=(OP()&&OP().months)||[]; pacU = ST.kMes===-1 ? (I.every(i=>om[i]) ? OP().nPacAno : 0) : ((om[ST.kMes]||{}).pac||0); fatU=fat; }
     const semFat = I.every(i=>k.faturamento.plano[i]==null), semAmh = I.every(i=>k.amhpdf[i]==null), semNov = I.every(i=>k.pacientes.novos[i]==null);
     const oc = k.ocupacao;
