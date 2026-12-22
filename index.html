@@ -686,14 +686,8 @@ function vOp(){
   <div class="kpis">
     ${kpi('Produção', brlK(cur.v)+(prev?delta(cur.v,prev.v):''), '', 'hero wide')}
     ${kpi('Atendimentos', nf(cur.at)+(prev?delta(cur.at,prev.at):''), 'paciente × dia')}
-    ${(()=>{ // pacientes únicos e ticket: base oficial = KPI; sem dado no KPI, usa o relatório 41
-      const Ik = ano ? o.months.map((_,i)=>i) : [m0];
-      const t = kTicketU(Ik), mesK = t && (ano || t.meses.length===Ik.length);
-      if (!mesK) return kpi('Pacientes', nf(ano?o.nPacAno:cur.pac), 'únicos no período')+kpi('Ticket por paciente', brl0(cur.v/(ano?o.nPacAno:cur.pac)), 'relatório 41');
-      const mm = t.meses.map(i=>MES[i]).join(', ');
-      return kpi('Pacientes', ano?nf(o.nPacAno):nf(t.pac), ano?'únicos no ano (relatório 41)':'únicos no mês (KPI)')
-        + kpi('Ticket por paciente', brl0(t.tk), ano?`do KPI · ${mm}`:'do KPI · faturamento ÷ pacientes únicos');
-    })()}
+    ${kpi('Pacientes', nf(ano?o.nPacAno:cur.pac), 'únicos no período')}
+    ${kpi('Ticket por paciente', brl0(cur.v/(ano?o.nPacAno:cur.pac)), 'produção ÷ pacientes únicos')}
     ${kpi('Produção por dia', brl0(cur.v/dias), `${nf(dias)} dias com atendimento`)}
   </div>
   <div class="card"><div class="card-head"><div><h2>Produção por mês</h2><div class="sub">Total de cada mês — use os botões acima para filtrar</div></div></div>
@@ -755,12 +749,17 @@ function vKpi(){
     else { const om=(OP()&&OP().months)||[]; pacU = ST.kMes===-1 ? (I.every(i=>om[i]) ? OP().nPacAno : 0) : ((om[ST.kMes]||{}).pac||0); fatU=fat; }
     const semFat = I.every(i=>k.faturamento.plano[i]==null), semAmh = I.every(i=>k.amhpdf[i]==null), semNov = I.every(i=>k.pacientes.novos[i]==null);
     const oc = k.ocupacao;
+    // Faturamento total e ticket: relatório do iGUT (mesmo valor da Produção), como no Pantheon Analytics
+    const om=(OP()&&OP().months)||[], prodOk=I.every(i=>om[i]);
+    const fatP = prodOk ? kSum(I.map(i=>om[i].v)) : null;
+    const pacP = prodOk ? (ST.kMes===-1 ? OP().nPacAno : om[ST.kMes].pac) : 0;
+    const fatShow = prodOk ? fatP : fat, prevF = prev!==null ? (om[prev] ? om[prev].v : kFatTot(prev)) : null;
     const mix=[['Plano de saúde','plano'],['Reembolso','reembolso'],['Particular','particular']].map(([n,c],j)=>({n,v:kSum(I.map(i=>k.faturamento[c][i])),c:cols[j]}));
     return head+`
     <div class="kpis">
-      ${kpi('Faturamento total', semFat?'—':brlK(fat)+d(fat,prev!==null&&kFatTot(prev)), semFat?'aguardando o relatório do mês':'plano + reembolso + particular', 'hero wide')}
+      ${kpi('Faturamento total', (!prodOk&&semFat)?'—':brlK(fatShow)+d(fatShow,prevF), prodOk?'relatório do iGUT · sem cortesias, medicação pelo valor pago':(semFat?'aguardando o relatório do mês':'plano + reembolso + particular'), 'hero wide')}
       ${kpi('Atendimentos', nf(at)+d(at,prev!==null&&kAtTot(prev)))}
-      ${kpi('Ticket / paciente único', pacU&&fatU?brl0(fatU/pacU):'—', pacU&&fatU?`${nf(pacU)} pacientes únicos`:'sem dado do mês')}
+      ${prodOk&&pacP ? kpi('Ticket / paciente único', brl0(fatP/pacP), `${nf(pacP)} pacientes únicos · relatório do iGUT`) : kpi('Ticket / paciente único', pacU&&fatU?brl0(fatU/pacU):'—', pacU&&fatU?`${nf(pacU)} pacientes únicos`:'sem dado do mês')}
       ${kpi('Pacientes novos', semNov?'—':nf(nov)+d(nov,prev!==null&&k.pacientes.novos[prev]))}
       ${kpi('No-show médio', pct1(noshow), '', noshow>0.18?'neg':'')}
       ${kpi('Recebido AMHPDF', semAmh?'—':brlK(amh), '', 'wide')}
@@ -770,7 +769,7 @@ function vKpi(){
       <div class="bars">${Object.entries(oc.dow).map(([dia,x])=>`<div class="bar"><div class="row"><span>${esc(dia)}</span><b>${pct1(x.occ)}<small>${nf(x.real)} de ${nf(x.cap)}</small></b></div><div class="track"><i style="width:${(x.occ*100).toFixed(1)}%;background:${x.occ<0.4?'var(--neg)':x.occ<0.6?'var(--gold)':'var(--pos)'}"></i></div></div>`).join('')}</div>
       <h3 style="font-family:var(--f-display);font-size:1.15rem;margin:18px 0 8px">Por profissional</h3>
       <div class="bars">${oc.prof.slice().sort((a,b)=>b.o-a.o).map(x=>`<div class="bar"><div class="row"><span>${esc(x.p.split(' ').slice(0,2).join(' '))}</span><b>${pct1(x.o)}<small>${nf(x.r)} de ${nf(x.c)}</small></b></div><div class="track"><i style="width:${(x.o*100).toFixed(1)}%;background:${x.o<0.4?'var(--neg)':x.o<0.6?'var(--gold)':'var(--pos)'}"></i></div></div>`).join('')}</div></div>`:''}
-    <div class="card"><div class="card-head"><div><h2>Faturamento mensal</h2></div></div>${colChart(ML,[{data:k.MONTHS.map((_,i)=>kFatTot(i)),color:'var(--c1)'}],{hl})}</div>
+    <div class="card"><div class="card-head"><div><h2>Faturamento mensal</h2><div class="sub">Relatório do iGUT (= Produção)</div></div></div>${colChart(ML,[{data:k.MONTHS.map((_,i)=>om[i]?om[i].v:kFatTot(i)),color:'var(--c1)'}],{hl})}</div>
     <div class="card"><div class="card-head"><div><h2>Mix por origem</h2><div class="sub">Sem cortesias</div></div></div>${bars(mix,kSum(mix.map(x=>x.v)))}</div>
     <div class="card"><div class="card-head"><div><h2>Taxa de no-show</h2></div></div>${serieLinha(ML,[{data:k.pacientes.noshow,color:'var(--c2)'}],{hl,fmt:v=>Math.round(v*100)+'%',tip:pct1,min:0})}</div>`;
   }
