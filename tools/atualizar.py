@@ -187,6 +187,10 @@ def kpi_formato_d(h, anterior):
             raise ValueError("KPI: listas com tamanhos diferentes do número de meses")
     if not k["valores"]:
         k.pop("valores")
+    if d.get("uniq") and len(d["uniq"]) == n:
+        k["pacientesUnicos"] = d["uniq"]
+    if d.get("ocup"):
+        k["ocupacao"] = d["ocup"]
     cs = re.search(r'CSAT_URL\s*=\s*"([^"]+)"', h)
     k["csatUrl"] = cs.group(1) if cs else (anterior or {}).get("csatUrl")
     return k
@@ -220,6 +224,10 @@ def kpi(h, anterior):
     k = {n: lit(n) for n in ["MONTHS", "services", "atendimentos", "valores", "faturamento", "amhpdf", "pacientes"]}
     if not k["valores"]:
         k.pop("valores")
+    for opc in ["pacientesUnicos", "ocupacao"]:   # opcionais: ticket por paciente único e ocupação da agenda
+        v = lit(opc)
+        if v is not None:
+            k[opc] = v
     cs = re.search(r'CSAT_URL\s*=\s*"([^"]+)"', h)
     k["csatUrl"] = cs.group(1) if cs else (anterior or {}).get("csatUrl")
     return k

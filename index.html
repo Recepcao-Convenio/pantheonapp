@@ -485,6 +485,10 @@ async function kpiAoVivo(){
     if (k.valores && !k.services.every(sv=>k.valores[sv] && k.valores[sv].length===n)) k.valores = null;
     if (!ok) throw new Error('formato inesperado');
     if (!k.faturamento.cortesia || k.faturamento.cortesia.length!==n) k.faturamento.cortesia = Array(n).fill(0);
+    try { k.pacientesUnicos = lerLiteral(h, 'pacientesUnicos'); } catch(e) { k.pacientesUnicos = null; }
+    if (!Array.isArray(k.pacientesUnicos) || k.pacientesUnicos.length!==n) k.pacientesUnicos = null;
+    try { k.ocupacao = lerLiteral(h, 'ocupacao'); } catch(e) { k.ocupacao = null; }
+    if (!k.ocupacao || !k.ocupacao.dow || !Array.isArray(k.ocupacao.prof)) k.ocupacao = null;
     const cs = /CSAT_URL\s*=\s*"([^"]+)"/.exec(h);
     k.csatUrl = cs ? cs[1] : D.kpi.csatUrl;
     if (!D) return;
@@ -584,7 +588,7 @@ function vInicio(){
       ${tile('#glosas','Glosado · '+nomeMesG, brlK(glV), pct(glV,glC)+' do cobrado', glV/glC>0.05?'neg':'pos')}
       ${tile('#glosas','Glosas a fazer', GR.ok?nf(GR.n):'—', GR.ok?(GR.n?brl0(GR.v)+' em jogo':'tudo tratado'):'aguardando o site', GR.ok?(GR.n?'warn':'pos'):'')}
       ${tile('#estoque','Tirzepatida', tz===null?'—':nf(tz)+' <small>amp</small>', tz===null?(estErr?'estoque indisponível':'carregando…'):'fechadas em estoque', tz===null?'':tz<=5?'neg':tz<=15?'warn':'pos')}
-      ${tile('#kpi','Pacientes novos · '+D.kpi.MONTHS.at(-1).toLowerCase(), nf(D.kpi.pacientes.novos.at(-1)), 'no-show de '+pct1(D.kpi.pacientes.noshow.at(-1)), D.kpi.pacientes.noshow.at(-1)>0.18?'warn':'pos')}
+      ${(()=>{const pn=D.kpi.pacientes.novos, li=pn.map((v,i)=>v!=null?i:-1).filter(i=>i>=0).pop(); if(li===undefined) return ''; const ns=D.kpi.pacientes.noshow[li]; return tile('#kpi','Pacientes novos · '+D.kpi.MONTHS[li].toLowerCase(), nf(pn[li]), ns!=null?'no-show de '+pct1(ns):'', ns>0.18?'warn':'pos');})()}
     </div>
   </section>
   ${alerts.length?`<section class="atencao"><div class="at-head"><div><div class="at-eye">Para a direção</div><h2>Pontos de atenção</h2></div><div class="at-n">${alerts.length} ${alerts.length>1?'itens':'item'}</div></div><div class="at-rule"></div>${alerts.map((a,i)=>`<a class="at-item ${a[0]}" href="${a[2]}"><div class="at-num">${['I','II','III','IV','V','VI'][i]||i+1}</div><div><div class="at-cat"><i></i>${{'#financeiro':'Financeiro','#glosas':'Glosas','#operacional':'Operacional'}[a[2]]||''}</div><div class="at-txt">${a[1]}</div></div><span class="at-go">›</span></a>`).join('')}</section>`:''}
@@ -736,19 +740,28 @@ function vKpi(){
     const fat=kSum(I.map(kFatTot)), at=kSum(I.map(kAtTot)), nov=kSum(I.map(i=>k.pacientes.novos[i]));
     const noshow=kMedia(I.map(i=>k.pacientes.noshow[i])), amh=kSum(I.map(i=>k.amhpdf[i]));
     const d=(a,b,inv)=>prev!==null?delta(a,b,inv):'';
-    // pacientes únicos vêm do Operacional (mesmo mês); no período todo, únicos do ano
-    const om=(OP()&&OP().months)||[];
-    const pacU = ST.kMes===-1 ? (I.every(i=>om[i]) ? OP().nPacAno : 0) : ((om[ST.kMes]||{}).pac||0);
+    // ticket por paciente único: usa os pacientes únicos do KPI (meses com faturamento e pacientes informados);
+    // sem esse dado no KPI, usa os pacientes únicos do Operacional
+    let pacU=0, fatU=0;
+    if (k.pacientesUnicos) { const tkI=I.filter(i=>kFatTot(i)>0 && k.pacientesUnicos[i]); pacU=kSum(tkI.map(i=>k.pacientesUnicos[i])); fatU=kSum(tkI.map(kFatTot)); }
+    else { const om=(OP()&&OP().months)||[]; pacU = ST.kMes===-1 ? (I.every(i=>om[i]) ? OP().nPacAno : 0) : ((om[ST.kMes]||{}).pac||0); fatU=fat; }
+    const semFat = I.every(i=>k.faturamento.plano[i]==null), semAmh = I.every(i=>k.amhpdf[i]==null), semNov = I.every(i=>k.pacientes.novos[i]==null);
+    const oc = k.ocupacao;
     const mix=[['Plano de saúde','plano'],['Reembolso','reembolso'],['Particular','particular']].map(([n,c],j)=>({n,v:kSum(I.map(i=>k.faturamento[c][i])),c:cols[j]}));
     return head+`
     <div class="kpis">
-      ${kpi('Faturamento total', brlK(fat)+d(fat,prev!==null&&kFatTot(prev)), 'plano + reembolso + particular', 'hero wide')}
+      ${kpi('Faturamento total', semFat?'—':brlK(fat)+d(fat,prev!==null&&kFatTot(prev)), semFat?'aguardando o relatório do mês':'plano + reembolso + particular', 'hero wide')}
       ${kpi('Atendimentos', nf(at)+d(at,prev!==null&&kAtTot(prev)))}
-      ${kpi('Ticket médio', pacU?brl0(fat/pacU):'—', pacU?`por paciente único · ${nf(pacU)} pacientes`:'por paciente único (sem dado do mês)')}
-      ${kpi('Pacientes novos', nf(nov)+d(nov,prev!==null&&k.pacientes.novos[prev]))}
+      ${kpi('Ticket / paciente único', pacU&&fatU?brl0(fatU/pacU):'—', pacU&&fatU?`${nf(pacU)} pacientes únicos`:'sem dado do mês')}
+      ${kpi('Pacientes novos', semNov?'—':nf(nov)+d(nov,prev!==null&&k.pacientes.novos[prev]))}
       ${kpi('No-show médio', pct1(noshow), '', noshow>0.18?'neg':'')}
-      ${kpi('Recebido AMHPDF', brlK(amh), '', 'wide')}
+      ${kpi('Recebido AMHPDF', semAmh?'—':brlK(amh), '', 'wide')}
+      ${oc?kpi('Ocupação da agenda', pct1(oc.geral), `outubro · ${nf(oc.real)} de ${nf(oc.cap)} horários`, oc.geral<0.5?'neg':''):''}
     </div>
+    ${oc?`<div class="card"><div class="card-head"><div><h2>Ocupação da agenda · outubro</h2><div class="sub">Atendimentos registrados ÷ horários abertos nas escalas</div></div></div>
+      <div class="bars">${Object.entries(oc.dow).map(([dia,x])=>`<div class="bar"><div class="row"><span>${esc(dia)}</span><b>${pct1(x.occ)}<small>${nf(x.real)} de ${nf(x.cap)}</small></b></div><div class="track"><i style="width:${(x.occ*100).toFixed(1)}%;background:${x.occ<0.4?'var(--neg)':x.occ<0.6?'var(--gold)':'var(--pos)'}"></i></div></div>`).join('')}</div>
+      <h3 style="font-family:var(--f-display);font-size:1.15rem;margin:18px 0 8px">Por profissional</h3>
+      <div class="bars">${oc.prof.slice().sort((a,b)=>b.o-a.o).map(x=>`<div class="bar"><div class="row"><span>${esc(x.p.split(' ').slice(0,2).join(' '))}</span><b>${pct1(x.o)}<small>${nf(x.r)} de ${nf(x.c)}</small></b></div><div class="track"><i style="width:${(x.o*100).toFixed(1)}%;background:${x.o<0.4?'var(--neg)':x.o<0.6?'var(--gold)':'var(--pos)'}"></i></div></div>`).join('')}</div></div>`:''}
     <div class="card"><div class="card-head"><div><h2>Faturamento mensal</h2></div></div>${colChart(ML,[{data:k.MONTHS.map((_,i)=>kFatTot(i)),color:'var(--c1)'}],{hl})}</div>
     <div class="card"><div class="card-head"><div><h2>Mix por origem</h2><div class="sub">Sem cortesias</div></div></div>${bars(mix,kSum(mix.map(x=>x.v)))}</div>
     <div class="card"><div class="card-head"><div><h2>Taxa de no-show</h2></div></div>${serieLinha(ML,[{data:k.pacientes.noshow,color:'var(--c2)'}],{hl,fmt:v=>Math.round(v*100)+'%',tip:pct1,min:0})}</div>`;
